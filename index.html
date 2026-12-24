@@ -1,217 +1,33 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>전기 계산기</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전기설비 계산·정비수첩</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 20px 12px;
-  background: #f2f5f9;
-  color: #1f2937;
-  font-family: Arial, "Malgun Gothic", sans-serif;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 24px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 18px #0000000d;
-}
-
-h1 { margin-top: 0; }
-h2 { font-size: 18px; margin-top: 25px; }
-
-.description {
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 22px;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin-bottom: 25px;
-}
-
-button {
-  padding: 13px 5px;
-  border: 0;
-  border-radius: 9px;
-  background: #e8edf3;
-  color: #334155;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button.active {
-  background: #1769aa;
-  color: white;
-}
-
-label {
-  display: block;
-  margin: 16px 0 7px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-input, select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 16px;
-  background: white;
-}
-
-input:focus, select:focus {
-  outline: 2px solid #93c5fd;
-}
-
-.result {
-  margin-top: 22px;
-  padding: 18px;
-  border-radius: 12px;
-  background: #edf6ff;
-}
-
-.result-title {
-  color: #475569;
-  font-size: 14px;
-}
-
-.big-result {
-  margin: 8px 0 16px;
-  color: #1769aa;
-  font-size: 32px;
-  font-weight: bold;
-}
-
-.detail {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid #d6e7f7;
-  font-size: 14px;
-}
-
-.detail strong { text-align: right; }
-
-.status {
-  margin-top: 15px;
-  padding: 13px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.6;
-  font-weight: bold;
-}
-
-.good { background: #dcfce7; color: #166534; }
-.bad { background: #fee2e2; color: #991b1b; }
-.warning { background: #fef3c7; color: #92400e; }
-
-.notice {
-  margin-top: 18px;
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.error {
-  margin-top: 12px;
-  color: #dc2626;
-  font-size: 13px;
-}
-
-.hidden { display: none; }
-
-@media(max-width:480px) {
-  .container { padding: 18px 14px; }
-  .big-result { font-size: 28px; }
-  .menu button { font-size: 12px; }
-}
+:root{color-scheme:light dark;--bg:#e8ebed;--card:#fff;--ink:#18222b;--mut:#596773;--line:#c4ccd3;--main:#1d4f91;--late:#b3261e;--soon:#8a5a00;--tag:#f2c200}
+@media(prefers-color-scheme:dark){:root{--bg:#11171d;--card:#1b242d;--ink:#e6ecf1;--mut:#9fadb9;--line:#374551;--main:#8ab8f5;--late:#ff8a80;--soon:#f2bd55}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:680px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Malgun Gothic",sans-serif}
+h1{font-size:1.4rem;border-bottom:6px solid var(--tag);padding-bottom:6px}h2{font-size:1.1rem;margin:0 0 8px}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--mut);margin-top:8px}
+input,select,textarea,button,.btn{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+button,.btn{background:var(--main);color:var(--card);border:0;cursor:pointer;margin-top:10px;display:block;text-align:center;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{border-left:5px solid var(--main);padding:4px 10px;margin:10px 0;overflow-wrap:anywhere}
+.late{border-color:var(--late)}.late b{color:var(--late)}.soon{border-color:var(--soon)}.soon b{color:var(--soon)}
+small{color:var(--mut)}
+.del{width:auto;display:inline;margin:0 0 0 6px;padding:1px 8px;background:none;color:var(--late);border:1px solid var(--line);font-size:.8rem}
+.file{position:absolute;opacity:0;width:1px}.file:focus+.btn{outline:3px solid var(--ink)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.menu button{margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line)}.menu button.active{background:var(--main);color:var(--card)}
+.hidden{display:none}.big-result{font-size:28px;font-weight:700;color:var(--main)}.detail{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0}
+.status{padding:10px;border-radius:5px;margin-top:10px}.good{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}.warning{background:#fef3c7;color:#92400e}.notice{font-size:.8rem;color:var(--mut);margin-top:10px}
 </style>
-
-<!-- Supabase 연결 시작 -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://vbuixtygycomfmvizxof.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IjrpFOEI_RhdUpDvFrJuYg_g3mNw6Hg";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
-</script>
-<!-- Supabase 연결 끝 -->
-
 </head>
-
 <body>
-<main class="container">
-
-<h1>전기 계산기</h1>
-<div class="description">전기설비 기초 계산 및 검토 도구</div>
-
-<div class="menu">
-  <button id="tabPower" class="active">전력·전류</button>
-  <button id="tabCable">전선 허용전류</button>
-  <button id="tabBreaker">차단기·부하율</button>
-</div>
-
-<!-- 1. 전력·전류 계산 -->
-
-<section id="powerSection">
-
-<h2>전력 및 부하전류 계산</h2>
-
-<label>전원 방식</label>
-<select id="phase">
-  <option value="single">단상</option>
-  <option value="three">3상</option>
-</select>
-
-<label>전압 (V)</label>
-<input id="voltage" type="number" value="220" min="0" step="any">
-
-<label>유효전력 (kW)</label>
-<input id="power" type="number" value="5" min="0" step="any">
-
-<label>역률 (0~1)</label>
-<input id="pf" type="number" value="0.9" min="0.01" max="1" step="any">
-
-<div class="result">
-  <div class="result-title">계산 부하전류</div>
-  <div class="big-result" id="powerCurrent">-</div>
-  <div class="detail">
-    <span>피상전력</span>
-    <strong id="powerKva">-</strong>
-  </div>
-  <div class="detail">
-    <span>전원 방식</span>
-    <strong id="powerPhase">-</strong>
-  </div>
-  <div class="error" id="powerError"></div>
-</div>
-
-</section>
-
-
-<!-- 2. 전선 허용전류 검토 -->
-
+<h1>전기설비 계산·정비수첩</h1>
+<nav class="menu"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button><button data-s="lifeSection">교체시기</button></nav>
 <section id="cableSection" class="hidden">
 
 <h2>전선 기본 정보</h2>
@@ -333,17 +149,8 @@ const supabaseClient = window.supabase.createClient(
   자료에서 확인한 값을 입력하세요.
 </div>
 
-<div class="ec-reference">
-<strong>KEC 공식자료 확인</strong><br>
-<a class="ec-link" href="https://kec.kea.kr/sub_tech/regulation_book.php" target="_blank" rel="noopener">한국전기설비규정 핸드북</a>
-<a class="ec-link" href="https://kec.kea.kr/sub_tech/regulation_book.php?cate=2024-2-S&amp;mode=ebook" target="_blank" rel="noopener">허용전류 부록</a>
-<a class="ec-link" href="https://kec.kea.kr/sub_tech/regulation_all.php" target="_blank" rel="noopener">KEC 공고·개정 확인</a>
-<p>공식자료 열람 후 적용판·표·조건을 직접 확인하여 입력하세요. 자동 허용전류 DB는 탑재하지 않았습니다. 온도·복수회로 보정 중복 여부를 확인하고, Ib ≤ In ≤ Iz 비교 외 과부하·단락·보호협조를 별도 검토하세요.</p>
-</div>
 </section>
 
-
-<!-- 3. 차단기 용량 및 부하율 계산 -->
 
 <section id="breakerSection" class="hidden">
 
@@ -434,95 +241,172 @@ const supabaseClient = window.supabase.createClient(
 
 </section>
 
-</main>
+<div id="logSection" class="hidden">
 
+<section>
+<h2>점검 예정</h2>
+<div id="due"></div>
+</section>
 
+<section>
+<h2>명판 사진 읽기 (무료)</h2>
+<input class="file" id="photo" type="file" accept="image/*">
+<label for="photo" class="btn">사진 찍기 / 고르기</label>
+<p id="msg" role="status"><small>명판을 정면에서 밝고 크게 찍어 주세요. 처음에는 준비 시간이 걸립니다.</small></p>
+<details><summary>읽은 원문 보기</summary><textarea id="raw" rows="6" aria-label="읽은 원문"></textarea></details>
+</section>
+
+<section>
+<h2>점검 기록 저장</h2>
+<label for="asset">설비명</label><input id="asset" list="assets" placeholder="예: 1번 변압기"><datalist id="assets"></datalist>
+<label for="spec">설비 사양 (용량, 전압, 제조번호 등)</label><input id="spec">
+<label for="item">점검·정비 항목</label><select id="item"></select>
+<div class="row">
+<div><label for="date">실시일</label><input id="date" type="date"></div>
+<div><label for="mm">다음까지 주기(개월)</label><input id="mm" type="number" min="0"></div>
+</div>
+<label for="result">결과</label><select id="result"><option>양호</option><option>요주의</option><option>불량</option></select>
+<label for="memo">측정값 / 조치 내용</label><textarea id="memo" rows="2"></textarea>
+<button id="save">기록 저장</button>
+</section>
+
+<section>
+<h2>설비별 이력</h2>
+<select id="pick" aria-label="설비 선택"></select>
+<div id="hist"></div>
+</section>
+
+<details>
+<summary>백업과 내보내기</summary>
+<button id="csv">엑셀용 CSV 내려받기</button>
+<button id="exp">백업 파일 내려받기</button>
+<label for="imp">백업 파일 불러오기</label><input id="imp" type="file" accept=".json">
+</details>
+
+</div>
+<div id="lifeSection" class="hidden">
+<section><h2>설비 등록</h2>
+<label for="eName">설비명</label><input id="eName" list="assets">
+<label for="eType">설비 종류</label><select id="eType"></select>
+<div class="row"><div><label for="eDate">설치년월</label><input id="eDate" type="month"></div>
+<div><label for="eYears">적용 연수 (선택)</label><input id="eYears" type="number" min="1" placeholder="직접 지정"></div></div>
+<button id="eSave">설비 저장</button></section>
+<section><h2>교체·수선 시기</h2><div id="life"></div>
+<div class="notice">KEC·전기설비기술기준에서 정한 내용연한은 확인되지 않아, 아래 두 자료의 값을 썼습니다. 법정 교체 의무가 아닌 권장·계획 기준입니다.<br>
+· 권장 연수: <a href="https://sunhome.pe.kr/sun04.pdf" target="_blank" rel="noopener">수변전설비 실무교육 자료(2024)</a><br>
+· 장기수선: 공동주택관리법 시행규칙 별표1(2019 개정본, 공동주택 대상)<br>
+실제 교체는 점검 결과와 제조사 권고를 함께 보고 결정하세요.</div></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
+const $=id=>document.getElementById(id);
+// 값은 주기(개월). 정기검사 외에는 예시이므로 현장의 안전관리규정에 맞게 고치세요.
+const P={'법정 정기검사 (3년 대상)':36,'법정 정기검사 (2년 대상)':24,'법정 정기검사 (4년 대상)':48,'월간 순시점검':1,'분기 점검':3,'연차 정전점검':12,'절연저항 측정':12,'접지저항 측정':12,'적외선 열화상 점검':6,'보호계전기 시험':12,'절연유 시험':12,'차단기 정밀점검':36,'축전지 점검':6,'비상발전기 시운전':1,'부품 교체·수리':0};
+let db={records:[],equip:{}};
+try{db=JSON.parse(localStorage.getItem('sub'))||db}catch(e){}
+db.equip=db.equip||{};
+const say=t=>$('msg').textContent=t;
+const store=()=>{try{localStorage.setItem('sub',JSON.stringify(db))}catch(e){alert('이 환경에서는 저장되지 않습니다. 백업 파일을 내려받아 주세요.')}};
+const ymd=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function addMonths(s,n){const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1+n,Math.min(d,new Date(y,m+n,0).getDate())))}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sorted=()=>[...db.records].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+// 법정검사는 대상 연수가 바뀌어도 최신 기록 하나만 적용
+const kind=i=>i.startsWith('법정')?'법정 정기검사':i;
 
-// 공통 화면 전환
-
-const sections = {
-  power: document.getElementById("powerSection"),
-  cable: document.getElementById("cableSection"),
-  breaker: document.getElementById("breakerSection")
-};
-
-const tabs = {
-  power: document.getElementById("tabPower"),
-  cable: document.getElementById("tabCable"),
-  breaker: document.getElementById("tabBreaker")
-};
-
-function showSection(name) {
-  Object.keys(sections).forEach(function(key) {
-    sections[key].classList.toggle("hidden", key !== name);
-    tabs[key].classList.toggle("active", key === name);
-  });
-
-  if (name === "power") calculatePower();
-  if (name === "cable") calculateCable();
-  if (name === "breaker") calculateBreaker();
+function render(sel){
+  const all=sorted(), names=[...new Set([...all.map(r=>r.asset),...Object.keys(db.equip)])].sort();
+  const cur=names.includes(sel)?sel:names.includes($('pick').value)?$('pick').value:names[0];
+  $('pick').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');
+  if(cur)$('pick').value=cur;
+  $('assets').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  const latest={};all.forEach(r=>latest[r.asset+'|'+kind(r.item)]??=r);
+  const today=ymd(new Date()), near=addMonths(today,2);
+  $('due').innerHTML=Object.values(latest).filter(r=>r.mm||r.result!=='양호').map(r=>({...r,next:r.mm?addMonths(r.date,r.mm):''})).sort((a,b)=>a.next.localeCompare(b.next)).map(r=>{
+    const late=r.next&&r.next<today, soon=r.next&&r.next<=near;
+    return `<div class="item ${late||r.result==='불량'?'late':soon||r.result==='요주의'?'soon':''}">${esc(r.asset)}: ${esc(kind(r.item))}<br><b>${late?'기한 지남':soon?'2개월 이내':'예정'}</b> ${r.next}${r.result!=='양호'?` <b>(${esc(r.result)}, 조치 확인)</b>`:''}</div>`;
+  }).join('')||'<small>기록을 저장하면 가까운 순서로 표시됩니다.</small>';
+  $('hist').innerHTML=all.filter(r=>r.asset===cur).map(r=>`<div class="item">${esc(r.date)} ${esc(r.item)} (${esc(r.result)})<br><small>${esc(r.spec)}<br>${esc(r.memo)}</small><button class="del" data-id="${esc(r.id)}">삭제</button></div>`).join('')||'<p><small>아직 이력이 없습니다.</small></p>';
+  life();
 }
 
-tabs.power.addEventListener("click", () => showSection("power"));
-tabs.cable.addEventListener("click", () => showSection("cable"));
-tabs.breaker.addEventListener("click", () => showSection("breaker"));
+$('item').innerHTML=Object.keys(P).map(n=>`<option>${n}</option>`).join('');
+$('item').value='월간 순시점검';
+$('item').onchange=()=>$('mm').value=P[$('item').value];
+$('item').onchange();
+$('asset').onchange=()=>{const r=sorted().find(r=>r.asset===$('asset').value.trim()&&r.spec);$('spec').value=r?r.spec:''};
+$('pick').onchange=()=>render();
+$('save').onclick=()=>{
+  const asset=$('asset').value.trim(), date=$('date').value;
+  if(!asset||!date)return alert('설비명과 실시일을 입력해 주세요.');
+  db.records.push({id:Date.now(),asset,date,item:$('item').value,mm:Number($('mm').value)||0,result:$('result').value,spec:$('spec').value.trim(),memo:$('memo').value.trim()});
+  store();render(asset);$('memo').value='';$('result').value='양호';alert('저장했습니다.');
+};
+$('hist').onclick=e=>{const id=e.target.dataset.id;if(id&&confirm('이 기록을 삭제할까요?')){db.records=db.records.filter(r=>String(r.id)!==id);store();render()}};
 
-
-// 1. 전력 및 전류 계산
-
-const phase = document.getElementById("phase");
-const voltage = document.getElementById("voltage");
-const power = document.getElementById("power");
-const pf = document.getElementById("pf");
-
-function calculatePower() {
-  const v = Number(voltage.value);
-  const p = Number(power.value);
-  const f = Number(pf.value);
-
-  const valid =
-    voltage.value.trim() !== "" &&
-    power.value.trim() !== "" &&
-    pf.value.trim() !== "" &&
-    Number.isFinite(v) &&
-    Number.isFinite(p) &&
-    Number.isFinite(f) &&
-    v > 0 && p > 0 && f > 0 && f <= 1;
-
-  if (!valid) {
-    document.getElementById("powerCurrent").textContent = "-";
-    document.getElementById("powerKva").textContent = "-";
-    document.getElementById("powerError").textContent =
-      "전압, 전력, 역률을 올바르게 입력하세요.";
-    return;
-  }
-
-  const current = phase.value === "single"
-    ? p * 1000 / (v * f)
-    : p * 1000 / (Math.sqrt(3) * v * f);
-
-  document.getElementById("powerCurrent").textContent =
-    current.toFixed(2) + " A";
-
-  document.getElementById("powerKva").textContent =
-    (p / f).toFixed(2) + " kVA";
-
-  document.getElementById("powerPhase").textContent =
-    phase.value === "single" ? "단상" : "3상";
-
-  document.getElementById("powerError").textContent = "";
+const TYPES=[['변압기',/변\s*압\s*기|TRANSFORMER/i],['진공차단기(VCB)',/VCB|진\s*공\s*차\s*단|VACUUM/i],['기중차단기(ACB)',/\bACB\b|AIR CIRCUIT/i],['부하개폐기(LBS)',/\bLBS\b|부\s*하\s*개\s*폐/i],['계기용변성기(MOF)',/\bMOF\b|변\s*성\s*기/i],['콘덴서',/콘\s*덴\s*서|CAPACITOR/i],['피뢰기(LA)',/피\s*뢰\s*기|ARRESTER/i]];
+function parse(t){
+  const found=(re)=>(t.match(re)||[])[1];
+  const type=(TYPES.find(x=>x[1].test(t))||[])[0];
+  const spec=[['용량',found(/([\d,.]+\s*[kM]VA)\b/i)],['전압',found(/([\d,.\/ ]*\d\s*kV)(?!A)/i)],['제조번호',found(/(?:S\/N|SERIAL\s*(?:NO)?|MFG\.?\s*NO|제\s*조\s*번\s*호)[\s.:]*([A-Z0-9-]{4,})/i)],['제조',found(/(?:DATE|YEAR|제\s*조\s*(?:년\s*월|연\s*월|일\s*자))\D{0,8}((?:19|20)\d\d(?:[.\-\/ ]+\d{1,2})?)/i)]].filter(x=>x[1]).map(x=>x[0]+' '+x[1].trim()).join(', ');
+  return {type,spec};
 }
+$('photo').onchange=async()=>{
+  const file=$('photo').files[0];if(!file)return;
+  let worker;
+  try{
+    say('글자 인식을 준비 중입니다…');
+    const img=await createImageBitmap(file), s=Math.min(1,2000/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    worker=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(m.status==='recognizing text')say(`읽는 중 ${Math.round(m.progress*100)}%`)}});
+    const text=(await worker.recognize(c)).data.text;
+    $('raw').value=text;
+    const {type,spec}=parse(text);
+    // 다른 설비의 사양이 남지 않도록 새로 채움
+    $('asset').value=type||'';$('spec').value=spec;
+    say(type||spec?'읽었습니다. 원문과 비교해 고친 뒤 저장해 주세요.':'항목을 찾지 못했습니다. 원문을 보고 직접 입력하거나 다시 찍어 주세요.');
+  }catch(e){say('읽지 못했습니다. 인터넷 연결을 확인해 주세요. '+(e.message||e))}
+  finally{if(worker)await worker.terminate();$('photo').value=''}
+};
 
-phase.addEventListener("change", function() {
-  voltage.value = phase.value === "single" ? 220 : 380;
-  calculatePower();
-});
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$('csv').onclick=()=>{
+  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['설비명','사양','항목','실시일','주기(개월)','결과','내용'],...sorted().map(r=>[r.asset,r.spec,r.item,r.date,r.mm,r.result,r.memo])];
+  download('점검이력.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+};
+$('exp').onclick=()=>download('점검백업.json',JSON.stringify(db),'application/json');
+$('imp').onchange=async()=>{try{const d=JSON.parse(await $('imp').files[0].text());if(!d.records.every(r=>r.asset&&r.item&&r.date))throw 0;if(confirm('현재 기록을 백업 내용으로 바꿀까요?')){db={records:d.records,equip:d.equip||{}};store();render()}}catch(e){alert('이 앱의 백업 파일이 아닙니다.')}$('imp').value=''};
 
-[voltage, power, pf].forEach(function(input) {
-  input.addEventListener("input", calculatePower);
-});
-
+// [권장 최소, 권장 최대, 장기수선 전면교체, 부분수선] 단위: 년, 0은 자료 없음
+const LIFE={'유입 변압기':[15,20,25,0],'몰드 변압기':[15,20,25,0],'진공차단기(VCB)':[15,20,20,0],'기중차단기(ACB)':[15,20,20,0],'부하개폐기(LBS)':[0,0,20,0],'계기용변성기(MOF)':[0,0,20,0],'피뢰기(LA)':[10,15,0,0],'전력용 콘덴서':[10,15,0,0],'수전반':[0,0,20,0],'배전반':[0,0,20,10],'비상발전기':[0,0,30,10],'기타 (연수 직접 지정)':[0,0,0,0]};
+function life(){
+  const today=ymd(new Date()), list=Object.entries(db.equip).map(([name,e])=>{
+    const [a,b,plan,part]=LIFE[e.type]||[0,0,0,0], at=y=>y?addMonths(e.date+'-01',y*12):'';
+    const start=at(e.years||a||plan), end=at(e.years||b||plan);
+    return {name,e,a,b,plan,part,at,start,end};
+  }).sort((x,y)=>(x.start||'9').localeCompare(y.start||'9'));
+  $('life').innerHTML=list.map(({name,e,a,b,plan,part,at,start,end})=>{
+    const bad=sorted().find(r=>r.asset===name)?.result==='불량';
+    let cls='',msg='정상 사용 구간';
+    if(!start)msg='적용 연수를 입력해 주세요';
+    else if(today>=end){cls='late';msg='연수 도달: 정밀점검 후 교체 검토'}
+    else if(today>=start){cls='soon';msg='교체 검토 구간: 정밀점검 권장'}
+    else if(addMonths(today,24)>=start){cls='soon';msg='2년 이내 도래: 예산 반영'}
+    if(bad){cls='late';msg='최근 점검 불량: 즉시 수선·교체 검토'}
+    const lines=[e.years?`지정 ${e.years}년: ${start}`:'',!e.years&&a?`권장 ${a}~${b}년: ${start} ~ ${end}`:'',plan?`장기수선 전면교체 ${plan}년: ${at(plan)}`:'',part?`부분수선 ${part}년마다, 첫 시기: ${at(part)}`:''].filter(Boolean);
+    return `<div class="item ${cls}">${esc(name)} (${esc(e.type)}, ${esc(e.date)} 설치)<br><b>${msg}</b><br><small>${lines.join('<br>')}</small><button class="del" data-name="${esc(name)}">삭제</button></div>`;
+  }).join('')||'<small>설비를 등록하면 교체 시기가 표시됩니다.</small>';
+}
+$('eType').innerHTML=Object.keys(LIFE).map(n=>`<option>${n}</option>`).join('');
+$('eSave').onclick=()=>{
+  const name=$('eName').value.trim(), date=$('eDate').value;
+  if(!name||!/^\d{4}-\d\d$/.test(date))return alert('설비명과 설치년월(예: 2015-03)을 입력해 주세요.');
+  db.equip[name]={type:$('eType').value,date,years:Number($('eYears').value)||0};
+  store();render();$('eName').value=$('eDate').value=$('eYears').value='';
+};
+$('life').onclick=e=>{const n=e.target.dataset.name;if(n&&confirm('설비 등록을 삭제할까요? 점검 이력은 남습니다.')){delete db.equip[n];store();render()}};
 
 // 2. 전선 허용전류 검토
 
@@ -702,7 +586,7 @@ function calculateBreaker() {
   } else if (rate >= 80) {
     status.className = "status warning";
     status.textContent =
-      "정격 대비 부하율이 80% 이상입니다(임의 주의 기준, 법정 기준 아님). 연속운전 조건과 부하 변동을 검토하세요.";
+      "정격 대비 부하율이 80% 이상입니다. 연속운전 조건과 부하 변동을 검토하세요.";
   } else {
     status.className = "status good";
     status.textContent =
@@ -724,164 +608,12 @@ breakerPhase.addEventListener("change", function() {
 });
 
 
-// 최초 실행
+$('date').value=ymd(new Date());
+render();
+function show(id){['cableSection','breakerSection','logSection','lifeSection'].forEach(s=>$(s).classList.toggle('hidden',s!==id));document.querySelectorAll('.menu button').forEach(b=>b.classList.toggle('active',b.dataset.s===id))}
+document.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+show('cableSection');calculateCable();calculateBreaker();
 
-calculatePower();
-calculateCable();
-calculateBreaker();
-
-</script>
-
-
-<style>
-.ec-auth-box,.ec-history {max-width:650px;margin:20px auto;padding:20px;border:1px solid #cbd5e1;border-radius:12px;background:white;color:#1f2937}
-.ec-auth-buttons,.ec-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.ec-auth-buttons button,.ec-actions button {flex:1;min-width:100px}
-.ec-primary {background:#1769aa;color:white}
-.ec-danger {background:#fee2e2;color:#991b1b}
-.ec-status {font-size:14px;margin-top:10px;overflow-wrap:anywhere}
-.ec-record {border:1px solid #cbd5e1;border-radius:9px;padding:12px;margin:10px 0}
-.ec-record h3 {font-size:15px;margin:0 0 8px}
-.ec-record summary {cursor:pointer;font-size:14px;color:#1769aa}
-.ec-record dl {display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
-.ec-record dt,.ec-record dd {margin:0;overflow-wrap:anywhere}
-.ec-record button {margin-top:10px}
-.ec-link {display:inline-block;margin:5px 10px 5px 0;color:#1769aa}
-.ec-reference {margin-top:18px;padding:12px;background:#f1f5f9;border-radius:8px;font-size:13px;line-height:1.7}
-@media(max-width:480px){.ec-auth-box,.ec-history{padding:14px;margin:14px auto}.ec-record dl{grid-template-columns:1fr}}
-</style>
-<section class="ec-auth-box" aria-labelledby="ecAuthTitle">
-<h2 id="ecAuthTitle">사용자 로그인</h2>
-<div id="ecLoginArea">
-<label for="ecEmail">이메일</label><input type="email" id="ecEmail" autocomplete="email">
-<label for="ecPassword">비밀번호</label><input type="password" id="ecPassword" autocomplete="current-password">
-<div class="ec-auth-buttons"><button type="button" id="ecSignup" class="ec-primary">회원가입</button><button type="button" id="ecLogin" class="ec-primary">로그인</button></div>
-</div>
-<div id="ecUserArea" hidden><p id="ecUserEmail"></p><button type="button" id="ecLogout">로그아웃</button></div>
-<p id="ecAuthStatus" class="ec-status" role="status">로그인 상태 확인 중...</p>
-</section>
-<section class="ec-history" aria-labelledby="ecHistoryTitle">
-<h2 id="ecHistoryTitle">계산이력</h2>
-<p class="notice">현재 입력값을 계산한 뒤 저장 버튼을 누르세요. 로그인한 계정의 이력만 표시됩니다.</p>
-<label for="ecRecordTitle">설비명·계산 제목 (선택)</label><input id="ecRecordTitle" maxlength="120" placeholder="예: 본관 분전반">
-<div class="ec-actions"><button type="button" id="ecSave" class="ec-primary" disabled>현재 계산 저장</button><button type="button" id="ecRefresh" disabled>이력 새로고침</button></div>
-<p id="ecHistoryStatus" class="ec-status" role="status">로그인 후 이용할 수 있습니다.</p>
-<div id="ecRecords"></div>
-</section>
-<script>
-(() => {
-'use strict';
-const $=id=>document.getElementById(id);
-const types={
- power:{label:'전력·전류 계산',fn:calculatePower,inputs:{phase:'전원 방식',voltage:'전압 (V)',power:'유효전력 (kW)',pf:'역률'},outputs:{powerCurrent:'부하전류',powerKva:'피상전력',powerPhase:'전원 방식'}},
- cable:{label:'전선 허용전류 계산',fn:calculateCable,inputs:{conductor:'도체',insulation:'절연체',cableStructure:'구조',method:'공사방법',cableSize:'굵기 (mm²)',baseCurrent:'기준 허용전류 (A)',cableSource:'자료 출처',tempFactor:'온도계수',groupFactor:'집합계수',otherFactor:'기타계수',cableLoad:'부하전류 (A)',cableBreaker:'차단기 (A)'},outputs:{correctedCurrent:'보정 허용전류',cableInfo:'전선 정보',baseResult:'기준 허용전류',totalFactor:'전체 보정계수',cableLoadResult:'부하전류',cableBreakerResult:'차단기',cableStatus:'1차 비교'}},
- breaker:{label:'차단기 부하율 계산',fn:calculateBreaker,inputs:{breakerPhase:'전원 방식',breakerVoltage:'전압 (V)',breakerRating:'정격 (A)',breakerLoad:'부하전류 (A)',breakerPf:'역률'},outputs:{loadRate:'부하율',ratingResult:'정격전류',breakerLoadResult:'부하전류',spareCurrent:'여유전류',breakerKva:'피상용량',breakerKw:'유효전력',breakerStatus:'참고 판정'}}
-};
-let active='power',user=null,client=null,busy=false,epoch=0;
-const historyStatus=(msg)=>{$('ecHistoryStatus').textContent=msg};
-function values(map,selectLabels=false){
- return Object.fromEntries(Object.entries(map).map(([id,label])=>{
-  const el=$(id); return [label,selectLabels&&el.tagName==='SELECT'?el.options[el.selectedIndex]?.textContent:el.value];
- }));
-}
-function results(map){return Object.fromEntries(Object.entries(map).map(([id,label])=>[label,$(id).textContent]));}
-function valid(t){
- const positive=ids=>ids.every(id=>$(id).value.trim()!==''&&Number.isFinite(Number($(id).value))&&Number($(id).value)>0);
- if(t==='power')return positive(['voltage','power','pf'])&&Number($('pf').value)<=1;
- if(t==='cable')return positive(['baseCurrent','tempFactor','groupFactor','otherFactor','cableLoad','cableBreaker'])&&!!$('cableSize').value&&!!$('cableSource').value.trim();
- return positive(['breakerVoltage','breakerRating','breakerLoad','breakerPf'])&&Number($('breakerPf').value)<=1;
-}
-function authUI(session){
- const next=session?.user||null;
- if(next?.id!==user?.id){epoch++;$('ecRecords').replaceChildren();}
- user=next;
- $('ecLoginArea').hidden=!!user;$('ecUserArea').hidden=!user;
- $('ecUserEmail').textContent=user?.email||'';
- $('ecAuthStatus').textContent=user?'현재 로그인 상태입니다.':'현재 로그아웃 상태입니다.';
- $('ecSave').disabled=!user||busy;$('ecRefresh').disabled=!user||busy;
- if(user)load();else historyStatus('로그인 후 이용할 수 있습니다.');
-}
-async function action(fn,button){
- if(!client)return;
- button.disabled=true;
- try{await fn()}catch(e){$('ecAuthStatus').textContent='오류: '+(e.message||String(e));}
- finally{button.disabled=false;}
-}
-function credentials(){
- const email=$('ecEmail').value.trim(),password=$('ecPassword').value;
- if(!email||password.length<6)throw Error('이메일과 6자리 이상 비밀번호를 입력하세요.');
- return {email,password};
-}
-if(typeof supabaseClient!=='undefined')client=supabaseClient;
-if(!client){
- $('ecAuthStatus').textContent='Supabase 연결 실패. 인터넷 연결 또는 설정을 확인하세요.';
-}else{
- $('ecSignup').onclick=()=>action(async()=>{
-  const c=credentials();const {data,error}=await client.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
-  if(error)throw error;
-  $('ecAuthStatus').textContent=data.session?'회원가입 완료':'가입 확인 메일을 확인하세요.';
- },$('ecSignup'));
- $('ecLogin').onclick=()=>action(async()=>{
-  const {error}=await client.auth.signInWithPassword(credentials());if(error)throw error;
- },$('ecLogin'));
- $('ecLogout').onclick=()=>action(async()=>{
-  const {error}=await client.auth.signOut();if(error)throw error;
-  $('ecPassword').value='';
- },$('ecLogout'));
- client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>authUI(session),0);});
- client.auth.getSession().then(({data,error})=>{if(error)throw error;authUI(data.session)}).catch(e=>{$('ecAuthStatus').textContent='세션 확인 실패: '+e.message;});
-}
-Object.keys(types).forEach(t=>$(t==='power'?'tabPower':t==='cable'?'tabCable':'tabBreaker').addEventListener('click',()=>{active=t}));
-function lock(on){busy=on;$('ecSave').disabled=on||!user;$('ecRefresh').disabled=on||!user;}
-$('ecSave').onclick=async()=>{
- if(!client||!user||busy)return;
- const t=types[active];t.fn();
- if(!valid(active)){historyStatus(active==='cable'?'필수 입력값, 전선 굵기 및 기준 자료 출처를 확인하세요.':'유효한 계산값을 입력하세요.');return;}
- const owner=user.id,token=epoch;
- const record={user_id:owner,calculation_type:active,title:$('ecRecordTitle').value.trim()||t.label,inputs:values(t.inputs,true),results:results(t.outputs)};
- lock(true);historyStatus('저장 중...');
- try{
-  const {error}=await client.from('calculation_history').insert(record);if(error)throw error;
-  if(token!==epoch)return;
-  historyStatus('저장 완료');await load(true);
- }catch(e){if(token===epoch)historyStatus('저장 실패: '+e.message);}
- finally{lock(false);}
-};
-$('ecRefresh').onclick=()=>load();
-function detail(dl,obj){
- if(!obj||typeof obj!=='object')return;
- Object.entries(obj).forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=String(v);dl.append(dt,dd);});
-}
-async function load(quiet=false){
- if(!client||!user)return;
- const token=++epoch,owner=user.id;
- if(!quiet)historyStatus('이력 조회 중...');
- try{
-  const {data,error}=await client.from('calculation_history').select('id,title,calculation_type,inputs,results,created_at').eq('user_id',owner).order('created_at',{ascending:false}).limit(100);
-  if(error)throw error;if(token!==epoch)return;
-  const fragment=document.createDocumentFragment();
-  (data||[]).forEach(r=>{
-   const article=document.createElement('article');article.className='ec-record';
-   const title=document.createElement('h3');title.textContent=r.title||types[r.calculation_type]?.label||'계산이력';
-   const time=document.createElement('p');time.textContent=new Date(r.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
-   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='입력값·결과 상세보기';
-   const a=document.createElement('h4');a.textContent='입력값';const dl1=document.createElement('dl');detail(dl1,r.inputs);
-   const b=document.createElement('h4');b.textContent='계산 결과';const dl2=document.createElement('dl');detail(dl2,r.results);
-   details.append(summary,a,dl1,b,dl2);
-   const del=document.createElement('button');del.type='button';del.className='ec-danger';del.textContent='삭제';
-   del.onclick=async()=>{
-    if(!confirm('이 계산이력을 삭제하시겠습니까?'))return;
-    del.disabled=true;
-    try{const {data,error}=await client.from('calculation_history').delete().eq('id',r.id).eq('user_id',owner).select('id');if(error)throw error;if(!data?.length)throw Error('삭제된 항목이 없습니다.');if(owner===user?.id){article.remove();historyStatus('삭제 완료');}}
-    catch(e){historyStatus('삭제 실패: '+e.message);}finally{del.disabled=false;}
-   };
-   article.append(title,time,details,del);fragment.append(article);
-  });
-  $('ecRecords').replaceChildren(fragment);
-  historyStatus(data?.length?`최근 ${data.length}건 표시`:'저장된 이력이 없습니다.');
- }catch(e){if(token===epoch)historyStatus('조회 실패: '+e.message);}
-}
-})();
 </script>
 </body>
 </html>
