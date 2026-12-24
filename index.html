@@ -142,6 +142,22 @@ input:focus, select:focus {
   .menu button { font-size: 12px; }
 }
 </style>
+
+<!-- Supabase 연결 시작 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vbuixtygycomfmvizxof.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IjrpFOEI_RhdUpDvFrJuYg_g3mNw6Hg";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+</script>
+<!-- Supabase 연결 끝 -->
+
 </head>
 
 <body>
@@ -317,6 +333,13 @@ input:focus, select:focus {
   자료에서 확인한 값을 입력하세요.
 </div>
 
+<div class="ec-reference">
+<strong>KEC 공식자료 확인</strong><br>
+<a class="ec-link" href="https://kec.kea.kr/sub_tech/regulation_book.php" target="_blank" rel="noopener">한국전기설비규정 핸드북</a>
+<a class="ec-link" href="https://kec.kea.kr/sub_tech/regulation_book.php?cate=2024-2-S&amp;mode=ebook" target="_blank" rel="noopener">허용전류 부록</a>
+<a class="ec-link" href="https://kec.kea.kr/sub_tech/regulation_all.php" target="_blank" rel="noopener">KEC 공고·개정 확인</a>
+<p>공식자료 열람 후 적용판·표·조건을 직접 확인하여 입력하세요. 자동 허용전류 DB는 탑재하지 않았습니다. 온도·복수회로 보정 중복 여부를 확인하고, Ib ≤ In ≤ Iz 비교 외 과부하·단락·보호협조를 별도 검토하세요.</p>
+</div>
 </section>
 
 
@@ -679,7 +702,7 @@ function calculateBreaker() {
   } else if (rate >= 80) {
     status.className = "status warning";
     status.textContent =
-      "정격 대비 부하율이 80% 이상입니다. 연속운전 조건과 부하 변동을 검토하세요.";
+      "정격 대비 부하율이 80% 이상입니다(임의 주의 기준, 법정 기준 아님). 연속운전 조건과 부하 변동을 검토하세요.";
   } else {
     status.className = "status good";
     status.textContent =
@@ -707,6 +730,158 @@ calculatePower();
 calculateCable();
 calculateBreaker();
 
+</script>
+
+
+<style>
+.ec-auth-box,.ec-history {max-width:650px;margin:20px auto;padding:20px;border:1px solid #cbd5e1;border-radius:12px;background:white;color:#1f2937}
+.ec-auth-buttons,.ec-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ec-auth-buttons button,.ec-actions button {flex:1;min-width:100px}
+.ec-primary {background:#1769aa;color:white}
+.ec-danger {background:#fee2e2;color:#991b1b}
+.ec-status {font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+.ec-record {border:1px solid #cbd5e1;border-radius:9px;padding:12px;margin:10px 0}
+.ec-record h3 {font-size:15px;margin:0 0 8px}
+.ec-record summary {cursor:pointer;font-size:14px;color:#1769aa}
+.ec-record dl {display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
+.ec-record dt,.ec-record dd {margin:0;overflow-wrap:anywhere}
+.ec-record button {margin-top:10px}
+.ec-link {display:inline-block;margin:5px 10px 5px 0;color:#1769aa}
+.ec-reference {margin-top:18px;padding:12px;background:#f1f5f9;border-radius:8px;font-size:13px;line-height:1.7}
+@media(max-width:480px){.ec-auth-box,.ec-history{padding:14px;margin:14px auto}.ec-record dl{grid-template-columns:1fr}}
+</style>
+<section class="ec-auth-box" aria-labelledby="ecAuthTitle">
+<h2 id="ecAuthTitle">사용자 로그인</h2>
+<div id="ecLoginArea">
+<label for="ecEmail">이메일</label><input type="email" id="ecEmail" autocomplete="email">
+<label for="ecPassword">비밀번호</label><input type="password" id="ecPassword" autocomplete="current-password">
+<div class="ec-auth-buttons"><button type="button" id="ecSignup" class="ec-primary">회원가입</button><button type="button" id="ecLogin" class="ec-primary">로그인</button></div>
+</div>
+<div id="ecUserArea" hidden><p id="ecUserEmail"></p><button type="button" id="ecLogout">로그아웃</button></div>
+<p id="ecAuthStatus" class="ec-status" role="status">로그인 상태 확인 중...</p>
+</section>
+<section class="ec-history" aria-labelledby="ecHistoryTitle">
+<h2 id="ecHistoryTitle">계산이력</h2>
+<p class="notice">현재 입력값을 계산한 뒤 저장 버튼을 누르세요. 로그인한 계정의 이력만 표시됩니다.</p>
+<label for="ecRecordTitle">설비명·계산 제목 (선택)</label><input id="ecRecordTitle" maxlength="120" placeholder="예: 본관 분전반">
+<div class="ec-actions"><button type="button" id="ecSave" class="ec-primary" disabled>현재 계산 저장</button><button type="button" id="ecRefresh" disabled>이력 새로고침</button></div>
+<p id="ecHistoryStatus" class="ec-status" role="status">로그인 후 이용할 수 있습니다.</p>
+<div id="ecRecords"></div>
+</section>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const types={
+ power:{label:'전력·전류 계산',fn:calculatePower,inputs:{phase:'전원 방식',voltage:'전압 (V)',power:'유효전력 (kW)',pf:'역률'},outputs:{powerCurrent:'부하전류',powerKva:'피상전력',powerPhase:'전원 방식'}},
+ cable:{label:'전선 허용전류 계산',fn:calculateCable,inputs:{conductor:'도체',insulation:'절연체',cableStructure:'구조',method:'공사방법',cableSize:'굵기 (mm²)',baseCurrent:'기준 허용전류 (A)',cableSource:'자료 출처',tempFactor:'온도계수',groupFactor:'집합계수',otherFactor:'기타계수',cableLoad:'부하전류 (A)',cableBreaker:'차단기 (A)'},outputs:{correctedCurrent:'보정 허용전류',cableInfo:'전선 정보',baseResult:'기준 허용전류',totalFactor:'전체 보정계수',cableLoadResult:'부하전류',cableBreakerResult:'차단기',cableStatus:'1차 비교'}},
+ breaker:{label:'차단기 부하율 계산',fn:calculateBreaker,inputs:{breakerPhase:'전원 방식',breakerVoltage:'전압 (V)',breakerRating:'정격 (A)',breakerLoad:'부하전류 (A)',breakerPf:'역률'},outputs:{loadRate:'부하율',ratingResult:'정격전류',breakerLoadResult:'부하전류',spareCurrent:'여유전류',breakerKva:'피상용량',breakerKw:'유효전력',breakerStatus:'참고 판정'}}
+};
+let active='power',user=null,client=null,busy=false,epoch=0;
+const historyStatus=(msg)=>{$('ecHistoryStatus').textContent=msg};
+function values(map,selectLabels=false){
+ return Object.fromEntries(Object.entries(map).map(([id,label])=>{
+  const el=$(id); return [label,selectLabels&&el.tagName==='SELECT'?el.options[el.selectedIndex]?.textContent:el.value];
+ }));
+}
+function results(map){return Object.fromEntries(Object.entries(map).map(([id,label])=>[label,$(id).textContent]));}
+function valid(t){
+ const positive=ids=>ids.every(id=>$(id).value.trim()!==''&&Number.isFinite(Number($(id).value))&&Number($(id).value)>0);
+ if(t==='power')return positive(['voltage','power','pf'])&&Number($('pf').value)<=1;
+ if(t==='cable')return positive(['baseCurrent','tempFactor','groupFactor','otherFactor','cableLoad','cableBreaker'])&&!!$('cableSize').value&&!!$('cableSource').value.trim();
+ return positive(['breakerVoltage','breakerRating','breakerLoad','breakerPf'])&&Number($('breakerPf').value)<=1;
+}
+function authUI(session){
+ const next=session?.user||null;
+ if(next?.id!==user?.id){epoch++;$('ecRecords').replaceChildren();}
+ user=next;
+ $('ecLoginArea').hidden=!!user;$('ecUserArea').hidden=!user;
+ $('ecUserEmail').textContent=user?.email||'';
+ $('ecAuthStatus').textContent=user?'현재 로그인 상태입니다.':'현재 로그아웃 상태입니다.';
+ $('ecSave').disabled=!user||busy;$('ecRefresh').disabled=!user||busy;
+ if(user)load();else historyStatus('로그인 후 이용할 수 있습니다.');
+}
+async function action(fn,button){
+ if(!client)return;
+ button.disabled=true;
+ try{await fn()}catch(e){$('ecAuthStatus').textContent='오류: '+(e.message||String(e));}
+ finally{button.disabled=false;}
+}
+function credentials(){
+ const email=$('ecEmail').value.trim(),password=$('ecPassword').value;
+ if(!email||password.length<6)throw Error('이메일과 6자리 이상 비밀번호를 입력하세요.');
+ return {email,password};
+}
+if(typeof supabaseClient!=='undefined')client=supabaseClient;
+if(!client){
+ $('ecAuthStatus').textContent='Supabase 연결 실패. 인터넷 연결 또는 설정을 확인하세요.';
+}else{
+ $('ecSignup').onclick=()=>action(async()=>{
+  const c=credentials();const {data,error}=await client.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error)throw error;
+  $('ecAuthStatus').textContent=data.session?'회원가입 완료':'가입 확인 메일을 확인하세요.';
+ },$('ecSignup'));
+ $('ecLogin').onclick=()=>action(async()=>{
+  const {error}=await client.auth.signInWithPassword(credentials());if(error)throw error;
+ },$('ecLogin'));
+ $('ecLogout').onclick=()=>action(async()=>{
+  const {error}=await client.auth.signOut();if(error)throw error;
+  $('ecPassword').value='';
+ },$('ecLogout'));
+ client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>authUI(session),0);});
+ client.auth.getSession().then(({data,error})=>{if(error)throw error;authUI(data.session)}).catch(e=>{$('ecAuthStatus').textContent='세션 확인 실패: '+e.message;});
+}
+Object.keys(types).forEach(t=>$(t==='power'?'tabPower':t==='cable'?'tabCable':'tabBreaker').addEventListener('click',()=>{active=t}));
+function lock(on){busy=on;$('ecSave').disabled=on||!user;$('ecRefresh').disabled=on||!user;}
+$('ecSave').onclick=async()=>{
+ if(!client||!user||busy)return;
+ const t=types[active];t.fn();
+ if(!valid(active)){historyStatus(active==='cable'?'필수 입력값, 전선 굵기 및 기준 자료 출처를 확인하세요.':'유효한 계산값을 입력하세요.');return;}
+ const owner=user.id,token=epoch;
+ const record={user_id:owner,calculation_type:active,title:$('ecRecordTitle').value.trim()||t.label,inputs:values(t.inputs,true),results:results(t.outputs)};
+ lock(true);historyStatus('저장 중...');
+ try{
+  const {error}=await client.from('calculation_history').insert(record);if(error)throw error;
+  if(token!==epoch)return;
+  historyStatus('저장 완료');await load(true);
+ }catch(e){if(token===epoch)historyStatus('저장 실패: '+e.message);}
+ finally{lock(false);}
+};
+$('ecRefresh').onclick=()=>load();
+function detail(dl,obj){
+ if(!obj||typeof obj!=='object')return;
+ Object.entries(obj).forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=String(v);dl.append(dt,dd);});
+}
+async function load(quiet=false){
+ if(!client||!user)return;
+ const token=++epoch,owner=user.id;
+ if(!quiet)historyStatus('이력 조회 중...');
+ try{
+  const {data,error}=await client.from('calculation_history').select('id,title,calculation_type,inputs,results,created_at').eq('user_id',owner).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;if(token!==epoch)return;
+  const fragment=document.createDocumentFragment();
+  (data||[]).forEach(r=>{
+   const article=document.createElement('article');article.className='ec-record';
+   const title=document.createElement('h3');title.textContent=r.title||types[r.calculation_type]?.label||'계산이력';
+   const time=document.createElement('p');time.textContent=new Date(r.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='입력값·결과 상세보기';
+   const a=document.createElement('h4');a.textContent='입력값';const dl1=document.createElement('dl');detail(dl1,r.inputs);
+   const b=document.createElement('h4');b.textContent='계산 결과';const dl2=document.createElement('dl');detail(dl2,r.results);
+   details.append(summary,a,dl1,b,dl2);
+   const del=document.createElement('button');del.type='button';del.className='ec-danger';del.textContent='삭제';
+   del.onclick=async()=>{
+    if(!confirm('이 계산이력을 삭제하시겠습니까?'))return;
+    del.disabled=true;
+    try{const {data,error}=await client.from('calculation_history').delete().eq('id',r.id).eq('user_id',owner).select('id');if(error)throw error;if(!data?.length)throw Error('삭제된 항목이 없습니다.');if(owner===user?.id){article.remove();historyStatus('삭제 완료');}}
+    catch(e){historyStatus('삭제 실패: '+e.message);}finally{del.disabled=false;}
+   };
+   article.append(title,time,details,del);fragment.append(article);
+  });
+  $('ecRecords').replaceChildren(fragment);
+  historyStatus(data?.length?`최근 ${data.length}건 표시`:'저장된 이력이 없습니다.');
+ }catch(e){if(token===epoch)historyStatus('조회 실패: '+e.message);}
+}
+})();
 </script>
 </body>
 </html>
