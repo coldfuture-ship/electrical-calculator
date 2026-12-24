@@ -176,7 +176,7 @@ const $=id=>document.getElementById(id);
 const SUB={logSave:'logSection',logDue:'logSection',logHist:'logSection',equipAdd:'equipSection',equipView:'equipSection'};
 const PAGES=['cableSection','breakerSection','logSection','equipSection',...Object.keys(SUB)];
 $('estimateLink').onclick=()=>location.href='estimate.html';
-document.querySelectorAll('.home button').forEach(b=>b.onclick=()=>location.hash=b.dataset.s);
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>location.hash=b.dataset.s);
 $('back').onclick=()=>location.hash=SUB[location.hash.slice(1)]||'';
 window.addEventListener('hashchange',()=>route());
 
@@ -469,7 +469,7 @@ function showInfo(){
 $('kinds').onclick=e=>{const k=e.target.dataset.k;if(k){kindSel=k;showInfo()}};
 $('info').onclick=async ev=>{
   const {edit,remove}=ev.target.dataset;
-  if(edit){const e=equips[edit];$('type').value=TYPE[e.type]?e.type:'기타';build(fields(e));$('ename').value=edit;$('type').scrollIntoView()}
+  if(edit){const e=equips[edit];$('type').value=TYPE[e.type]?e.type:'기타';build(fields(e));$('ename').value=edit;location.hash='equipAdd'}
   if(remove){
     if(records.some(r=>r.asset===remove))return alert('점검 이력이 있는 설비는 정비이력에서 이력을 먼저 삭제해 주세요.');
     if(!confirm(remove+' 설비를 삭제할까요?'))return;
