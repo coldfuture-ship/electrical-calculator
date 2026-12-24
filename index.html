@@ -23,134 +23,23 @@ small{color:var(--mut)}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.menu button{margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line)}.menu button.active{background:var(--main);color:var(--card)}
 .hidden{display:none}.big-result{font-size:28px;font-weight:700;color:var(--main)}.detail{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0}
 .status{padding:10px;border-radius:5px;margin-top:10px}.good{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}.warning{background:#fef3c7;color:#92400e}.notice{font-size:.8rem;color:var(--mut);margin-top:10px}
+.req{color:var(--late);border:1px solid var(--late);border-radius:4px;padding:0 5px;font-size:.75rem}a{color:var(--main)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <h1>전기설비 계산·정비수첩</h1>
-<nav class="menu"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button><button data-s="lifeSection">교체시기</button></nav>
-<section id="cableSection" class="hidden">
+<nav class="menu" style="grid-template-columns:repeat(3,1fr)"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button></nav>
 
-<h2>전선 기본 정보</h2>
-
-<label>도체 재질</label>
-<select id="conductor">
-  <option value="Cu">구리(Cu)</option>
-  <option value="Al">알루미늄(Al)</option>
-</select>
-
-<label>절연체 종류</label>
-<select id="insulation">
-  <option value="PVC">PVC</option>
-  <option value="XLPE">XLPE</option>
-  <option value="EPR">EPR</option>
-  <option value="OTHER">기타</option>
-</select>
-
-<label>전선 구조</label>
-<select id="cableStructure">
-  <option value="single">단심</option>
-  <option value="multi">다심</option>
-</select>
-
-<label>공사방법</label>
-<select id="method">
-  <option value="A1">A1 - 단열벽 속 전선관, 단심</option>
-  <option value="A2">A2 - 단열벽 속 전선관, 다심</option>
-  <option value="B1">B1 - 전선관·덕트, 단심</option>
-  <option value="B2">B2 - 전선관·덕트, 다심</option>
-  <option value="C">C - 직접 노출 배선</option>
-  <option value="D1">D1 - 지중 전선관</option>
-  <option value="D2">D2 - 지중 직접 매설</option>
-  <option value="E">E - 트레이 다심</option>
-  <option value="F">F - 트레이 단심</option>
-  <option value="G">G - 애자 지지 배선</option>
-</select>
-
-<label>전선 굵기 (mm²)</label>
-<select id="cableSize">
-  <option value="">선택</option>
-  <option>1.5</option>
-  <option>2.5</option>
-  <option>4</option>
-  <option>6</option>
-  <option>10</option>
-  <option>16</option>
-  <option>25</option>
-  <option>35</option>
-  <option>50</option>
-  <option>70</option>
-  <option>95</option>
-  <option>120</option>
-  <option>150</option>
-  <option>185</option>
-  <option>240</option>
-  <option>300</option>
-</select>
-
-<label>기준 허용전류 (A)</label>
-<input id="baseCurrent" type="number" placeholder="적용 기준표 확인 후 입력" min="0" step="any">
-
-<label>기준 자료 출처 또는 비고</label>
-<input id="cableSource" type="text" placeholder="예: KEC 핸드북 표 및 적용 연도">
-
-<h2>보정계수</h2>
-
-<label>온도 보정계수</label>
-<input id="tempFactor" type="number" value="1" min="0" step="any">
-
-<label>집합 보정계수</label>
-<input id="groupFactor" type="number" value="1" min="0" step="any">
-
-<label>기타 보정계수</label>
-<input id="otherFactor" type="number" value="1" min="0" step="any">
-
-<h2>부하 및 차단기 정보</h2>
-
-<label>설계 부하전류 (A)</label>
-<input id="cableLoad" type="number" placeholder="예: 30" min="0" step="any">
-
-<label>차단기 정격전류 (A)</label>
-<input id="cableBreaker" type="number" placeholder="예: 40" min="0" step="any">
-
-<div class="result">
-  <div class="result-title">보정 후 허용전류</div>
-  <div class="big-result" id="correctedCurrent">-</div>
-
-  <div class="detail">
-    <span>전선 정보</span>
-    <strong id="cableInfo">-</strong>
-  </div>
-  <div class="detail">
-    <span>기준 허용전류</span>
-    <strong id="baseResult">-</strong>
-  </div>
-  <div class="detail">
-    <span>전체 보정계수</span>
-    <strong id="totalFactor">-</strong>
-  </div>
-  <div class="detail">
-    <span>설계 부하전류</span>
-    <strong id="cableLoadResult">-</strong>
-  </div>
-  <div class="detail">
-    <span>차단기 정격전류</span>
-    <strong id="cableBreakerResult">-</strong>
-  </div>
-
-  <div id="cableStatus" class="status warning">
-    입력값을 확인해 주세요.
-  </div>
-</div>
-
-<div class="notice">
-  ※ 전선 종류, 굵기, 공사방법은 적용 조건 기록용입니다.
-  기준 허용전류가 자동 조회되는 것은 아닙니다.<br>
-  ※ 기준 허용전류는 해당 조건에 맞는 KEC 및 KS C IEC
-  자료에서 확인한 값을 입력하세요.
-</div>
-
+<section id="cableSection">
+<h2>전선 허용전류</h2>
+<label for="size">전선 굵기 (mm²) <b class="req">필수</b></label><select id="size"></select>
+<label for="ib">실제 사용 전류 (A) <b class="req">필수</b></label><input id="ib" type="number" min="0" step="any">
+<label for="cb">차단기 정격전류 (A) <b class="req">필수</b></label><input id="cb" type="number" min="0" step="any">
+<p>기준 허용전류</p><div class="big-result" id="iz">-</div>
+<div id="cs" class="status warning" aria-live="polite"></div>
+<div class="notice">자동 적용 조건: 구리 도체, XLPE 절연(F-CV 등), 전선관 속 다심 케이블(B2), 부하 도체 3가닥, 주위온도 30℃, 보정계수 1. IEC 60364-5-52 표 기준 값입니다. 온도가 높거나 여러 회로를 함께 포설하면 허용전류가 낮아지므로 <a href="https://kec.kea.kr/sub_tech/regulation_book.php" target="_blank" rel="noopener">KEC 핸드북</a>으로 확인하세요.</div>
 </section>
-
 
 <section id="breakerSection" class="hidden">
 
@@ -241,264 +130,58 @@ small{color:var(--mut)}
 
 </section>
 
+
+
 <div id="logSection" class="hidden">
-
 <section>
-<h2>점검 예정</h2>
-<div id="due"></div>
+<h2>로그인 (PC·휴대폰 공유)</h2>
+<div id="out"><label for="email">이메일</label><input id="email" type="email" autocomplete="email"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
+<div class="row"><button id="login">로그인</button><button id="signup">회원가입</button></div></div>
+<div id="in" class="hidden"><span id="who"></span><div class="row"><button id="reload">새로고침</button><button id="logout">로그아웃</button></div></div>
+<p id="auth" role="status"></p>
 </section>
-
+<section><h2>점검 예정</h2><div id="due"></div></section>
 <section>
-<h2>명판 사진 읽기 (무료)</h2>
-<input class="file" id="photo" type="file" accept="image/*">
-<label for="photo" class="btn">사진 찍기 / 고르기</label>
-<p id="msg" role="status"><small>명판을 정면에서 밝고 크게 찍어 주세요. 처음에는 준비 시간이 걸립니다.</small></p>
-<details><summary>읽은 원문 보기</summary><textarea id="raw" rows="6" aria-label="읽은 원문"></textarea></details>
+<h2>명판 사진 읽기</h2>
+<input class="file" id="photo" type="file" accept="image/*"><label for="photo" class="btn">사진 찍기 / 고르기</label>
+<p id="msg" role="status"><small>사진을 읽으면 아래 사양 칸이 채워집니다.</small></p>
+<details><summary>읽은 원문 보기</summary><textarea id="raw" rows="5" aria-label="읽은 원문"></textarea></details>
 </section>
-
 <section>
 <h2>점검 기록 저장</h2>
-<label for="asset">설비명</label><input id="asset" list="assets" placeholder="예: 1번 변압기"><datalist id="assets"></datalist>
-<label for="spec">설비 사양 (용량, 전압, 제조번호 등)</label><input id="spec">
-<label for="item">점검·정비 항목</label><select id="item"></select>
-<div class="row">
-<div><label for="date">실시일</label><input id="date" type="date"></div>
-<div><label for="mm">다음까지 주기(개월)</label><input id="mm" type="number" min="0"></div>
-</div>
+<label for="asset">설비명 <b class="req">필수</b></label><input id="asset" list="assets"><datalist id="assets"></datalist>
+<div class="row" id="specs"></div>
+<label for="item">점검 항목</label><select id="item"></select>
+<div class="row"><div><label for="date">실시일 <b class="req">필수</b></label><input id="date" type="date"></div><div><label for="mm">다음까지 주기(개월)</label><input id="mm" type="number" min="0"></div></div>
 <label for="result">결과</label><select id="result"><option>양호</option><option>요주의</option><option>불량</option></select>
 <label for="memo">측정값 / 조치 내용</label><textarea id="memo" rows="2"></textarea>
 <button id="save">기록 저장</button>
 </section>
-
-<section>
-<h2>설비별 이력</h2>
-<select id="pick" aria-label="설비 선택"></select>
-<div id="hist"></div>
-</section>
-
-<details>
-<summary>백업과 내보내기</summary>
-<button id="csv">엑셀용 CSV 내려받기</button>
-<button id="exp">백업 파일 내려받기</button>
-<label for="imp">백업 파일 불러오기</label><input id="imp" type="file" accept=".json">
-</details>
-
+<section><h2>설비별 이력</h2><select id="pick" aria-label="설비 선택"></select><div id="hist"></div>
+<button id="csv">CSV 내려받기</button></section>
 </div>
-<div id="lifeSection" class="hidden">
-<section><h2>설비 등록</h2>
-<label for="eName">설비명</label><input id="eName" list="assets">
-<label for="eType">설비 종류</label><select id="eType"></select>
-<div class="row"><div><label for="eDate">설치년월</label><input id="eDate" type="month"></div>
-<div><label for="eYears">적용 연수 (선택)</label><input id="eYears" type="number" min="1" placeholder="직접 지정"></div></div>
-<button id="eSave">설비 저장</button></section>
-<section><h2>교체·수선 시기</h2><div id="life"></div>
-<div class="notice">KEC·전기설비기술기준에서 정한 내용연한은 확인되지 않아, 아래 두 자료의 값을 썼습니다. 법정 교체 의무가 아닌 권장·계획 기준입니다.<br>
-· 권장 연수: <a href="https://sunhome.pe.kr/sun04.pdf" target="_blank" rel="noopener">수변전설비 실무교육 자료(2024)</a><br>
-· 장기수선: 공동주택관리법 시행규칙 별표1(2019 개정본, 공동주택 대상)<br>
-실제 교체는 점검 결과와 제조사 권고를 함께 보고 결정하세요.</div></section>
-</div>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-// 값은 주기(개월). 정기검사 외에는 예시이므로 현장의 안전관리규정에 맞게 고치세요.
-const P={'법정 정기검사 (3년 대상)':36,'법정 정기검사 (2년 대상)':24,'법정 정기검사 (4년 대상)':48,'월간 순시점검':1,'분기 점검':3,'연차 정전점검':12,'절연저항 측정':12,'접지저항 측정':12,'적외선 열화상 점검':6,'보호계전기 시험':12,'절연유 시험':12,'차단기 정밀점검':36,'축전지 점검':6,'비상발전기 시운전':1,'부품 교체·수리':0};
-let db={records:[],equip:{}};
-try{db=JSON.parse(localStorage.getItem('sub'))||db}catch(e){}
-db.equip=db.equip||{};
-const say=t=>$('msg').textContent=t;
-const store=()=>{try{localStorage.setItem('sub',JSON.stringify(db))}catch(e){alert('이 환경에서는 저장되지 않습니다. 백업 파일을 내려받아 주세요.')}};
-const ymd=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-function addMonths(s,n){const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1+n,Math.min(d,new Date(y,m+n,0).getDate())))}
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const sorted=()=>[...db.records].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-// 법정검사는 대상 연수가 바뀌어도 최신 기록 하나만 적용
-const kind=i=>i.startsWith('법정')?'법정 정기검사':i;
+function show(id){['cableSection','breakerSection','logSection'].forEach(s=>$(s).classList.toggle('hidden',s!==id));document.querySelectorAll('.menu button').forEach(b=>b.classList.toggle('active',b.dataset.s===id))}
+document.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 
-function render(sel){
-  const all=sorted(), names=[...new Set([...all.map(r=>r.asset),...Object.keys(db.equip)])].sort();
-  const cur=names.includes(sel)?sel:names.includes($('pick').value)?$('pick').value:names[0];
-  $('pick').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');
-  if(cur)$('pick').value=cur;
-  $('assets').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
-  const latest={};all.forEach(r=>latest[r.asset+'|'+kind(r.item)]??=r);
-  const today=ymd(new Date()), near=addMonths(today,2);
-  $('due').innerHTML=Object.values(latest).filter(r=>r.mm||r.result!=='양호').map(r=>({...r,next:r.mm?addMonths(r.date,r.mm):''})).sort((a,b)=>a.next.localeCompare(b.next)).map(r=>{
-    const late=r.next&&r.next<today, soon=r.next&&r.next<=near;
-    return `<div class="item ${late||r.result==='불량'?'late':soon||r.result==='요주의'?'soon':''}">${esc(r.asset)}: ${esc(kind(r.item))}<br><b>${late?'기한 지남':soon?'2개월 이내':'예정'}</b> ${r.next}${r.result!=='양호'?` <b>(${esc(r.result)}, 조치 확인)</b>`:''}</div>`;
-  }).join('')||'<small>기록을 저장하면 가까운 순서로 표시됩니다.</small>';
-  $('hist').innerHTML=all.filter(r=>r.asset===cur).map(r=>`<div class="item">${esc(r.date)} ${esc(r.item)} (${esc(r.result)})<br><small>${esc(r.spec)}<br>${esc(r.memo)}</small><button class="del" data-id="${esc(r.id)}">삭제</button></div>`).join('')||'<p><small>아직 이력이 없습니다.</small></p>';
-  life();
-}
-
-$('item').innerHTML=Object.keys(P).map(n=>`<option>${n}</option>`).join('');
-$('item').value='월간 순시점검';
-$('item').onchange=()=>$('mm').value=P[$('item').value];
-$('item').onchange();
-$('asset').onchange=()=>{const r=sorted().find(r=>r.asset===$('asset').value.trim()&&r.spec);$('spec').value=r?r.spec:''};
-$('pick').onchange=()=>render();
-$('save').onclick=()=>{
-  const asset=$('asset').value.trim(), date=$('date').value;
-  if(!asset||!date)return alert('설비명과 실시일을 입력해 주세요.');
-  db.records.push({id:Date.now(),asset,date,item:$('item').value,mm:Number($('mm').value)||0,result:$('result').value,spec:$('spec').value.trim(),memo:$('memo').value.trim()});
-  store();render(asset);$('memo').value='';$('result').value='양호';alert('저장했습니다.');
-};
-$('hist').onclick=e=>{const id=e.target.dataset.id;if(id&&confirm('이 기록을 삭제할까요?')){db.records=db.records.filter(r=>String(r.id)!==id);store();render()}};
-
-const TYPES=[['변압기',/변\s*압\s*기|TRANSFORMER/i],['진공차단기(VCB)',/VCB|진\s*공\s*차\s*단|VACUUM/i],['기중차단기(ACB)',/\bACB\b|AIR CIRCUIT/i],['부하개폐기(LBS)',/\bLBS\b|부\s*하\s*개\s*폐/i],['계기용변성기(MOF)',/\bMOF\b|변\s*성\s*기/i],['콘덴서',/콘\s*덴\s*서|CAPACITOR/i],['피뢰기(LA)',/피\s*뢰\s*기|ARRESTER/i]];
-function parse(t){
-  const found=(re)=>(t.match(re)||[])[1];
-  const type=(TYPES.find(x=>x[1].test(t))||[])[0];
-  const spec=[['용량',found(/([\d,.]+\s*[kM]VA)\b/i)],['전압',found(/([\d,.\/ ]*\d\s*kV)(?!A)/i)],['제조번호',found(/(?:S\/N|SERIAL\s*(?:NO)?|MFG\.?\s*NO|제\s*조\s*번\s*호)[\s.:]*([A-Z0-9-]{4,})/i)],['제조',found(/(?:DATE|YEAR|제\s*조\s*(?:년\s*월|연\s*월|일\s*자))\D{0,8}((?:19|20)\d\d(?:[.\-\/ ]+\d{1,2})?)/i)]].filter(x=>x[1]).map(x=>x[0]+' '+x[1].trim()).join(', ');
-  return {type,spec};
-}
-$('photo').onchange=async()=>{
-  const file=$('photo').files[0];if(!file)return;
-  let worker;
-  try{
-    say('글자 인식을 준비 중입니다…');
-    const img=await createImageBitmap(file), s=Math.min(1,2000/Math.max(img.width,img.height));
-    const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    worker=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(m.status==='recognizing text')say(`읽는 중 ${Math.round(m.progress*100)}%`)}});
-    const text=(await worker.recognize(c)).data.text;
-    $('raw').value=text;
-    const {type,spec}=parse(text);
-    // 다른 설비의 사양이 남지 않도록 새로 채움
-    $('asset').value=type||'';$('spec').value=spec;
-    say(type||spec?'읽었습니다. 원문과 비교해 고친 뒤 저장해 주세요.':'항목을 찾지 못했습니다. 원문을 보고 직접 입력하거나 다시 찍어 주세요.');
-  }catch(e){say('읽지 못했습니다. 인터넷 연결을 확인해 주세요. '+(e.message||e))}
-  finally{if(worker)await worker.terminate();$('photo').value=''}
-};
-
-function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-$('csv').onclick=()=>{
-  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const rows=[['설비명','사양','항목','실시일','주기(개월)','결과','내용'],...sorted().map(r=>[r.asset,r.spec,r.item,r.date,r.mm,r.result,r.memo])];
-  download('점검이력.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
-};
-$('exp').onclick=()=>download('점검백업.json',JSON.stringify(db),'application/json');
-$('imp').onchange=async()=>{try{const d=JSON.parse(await $('imp').files[0].text());if(!d.records.every(r=>r.asset&&r.item&&r.date))throw 0;if(confirm('현재 기록을 백업 내용으로 바꿀까요?')){db={records:d.records,equip:d.equip||{}};store();render()}}catch(e){alert('이 앱의 백업 파일이 아닙니다.')}$('imp').value=''};
-
-// [권장 최소, 권장 최대, 장기수선 전면교체, 부분수선] 단위: 년, 0은 자료 없음
-const LIFE={'유입 변압기':[15,20,25,0],'몰드 변압기':[15,20,25,0],'진공차단기(VCB)':[15,20,20,0],'기중차단기(ACB)':[15,20,20,0],'부하개폐기(LBS)':[0,0,20,0],'계기용변성기(MOF)':[0,0,20,0],'피뢰기(LA)':[10,15,0,0],'전력용 콘덴서':[10,15,0,0],'수전반':[0,0,20,0],'배전반':[0,0,20,10],'비상발전기':[0,0,30,10],'기타 (연수 직접 지정)':[0,0,0,0]};
-function life(){
-  const today=ymd(new Date()), list=Object.entries(db.equip).map(([name,e])=>{
-    const [a,b,plan,part]=LIFE[e.type]||[0,0,0,0], at=y=>y?addMonths(e.date+'-01',y*12):'';
-    const start=at(e.years||a||plan), end=at(e.years||b||plan);
-    return {name,e,a,b,plan,part,at,start,end};
-  }).sort((x,y)=>(x.start||'9').localeCompare(y.start||'9'));
-  $('life').innerHTML=list.map(({name,e,a,b,plan,part,at,start,end})=>{
-    const bad=sorted().find(r=>r.asset===name)?.result==='불량';
-    let cls='',msg='정상 사용 구간';
-    if(!start)msg='적용 연수를 입력해 주세요';
-    else if(today>=end){cls='late';msg='연수 도달: 정밀점검 후 교체 검토'}
-    else if(today>=start){cls='soon';msg='교체 검토 구간: 정밀점검 권장'}
-    else if(addMonths(today,24)>=start){cls='soon';msg='2년 이내 도래: 예산 반영'}
-    if(bad){cls='late';msg='최근 점검 불량: 즉시 수선·교체 검토'}
-    const lines=[e.years?`지정 ${e.years}년: ${start}`:'',!e.years&&a?`권장 ${a}~${b}년: ${start} ~ ${end}`:'',plan?`장기수선 전면교체 ${plan}년: ${at(plan)}`:'',part?`부분수선 ${part}년마다, 첫 시기: ${at(part)}`:''].filter(Boolean);
-    return `<div class="item ${cls}">${esc(name)} (${esc(e.type)}, ${esc(e.date)} 설치)<br><b>${msg}</b><br><small>${lines.join('<br>')}</small><button class="del" data-name="${esc(name)}">삭제</button></div>`;
-  }).join('')||'<small>설비를 등록하면 교체 시기가 표시됩니다.</small>';
-}
-$('eType').innerHTML=Object.keys(LIFE).map(n=>`<option>${n}</option>`).join('');
-$('eSave').onclick=()=>{
-  const name=$('eName').value.trim(), date=$('eDate').value;
-  if(!name||!/^\d{4}-\d\d$/.test(date))return alert('설비명과 설치년월(예: 2015-03)을 입력해 주세요.');
-  db.equip[name]={type:$('eType').value,date,years:Number($('eYears').value)||0};
-  store();render();$('eName').value=$('eDate').value=$('eYears').value='';
-};
-$('life').onclick=e=>{const n=e.target.dataset.name;if(n&&confirm('설비 등록을 삭제할까요? 점검 이력은 남습니다.')){delete db.equip[n];store();render()}};
-
-// 2. 전선 허용전류 검토
-
-function calculateCable() {
-  const ids = [
-    "baseCurrent", "tempFactor", "groupFactor",
-    "otherFactor", "cableLoad", "cableBreaker"
-  ];
-
-  const values = {};
-
-  ids.forEach(function(id) {
-    values[id] = document.getElementById(id).value;
-  });
-
-  const valid = ids.every(function(id) {
-    return values[id].trim() !== "" &&
-      Number.isFinite(Number(values[id])) &&
-      Number(values[id]) > 0;
-  });
-
-  const status = document.getElementById("cableStatus");
-
-  if (!valid) {
-    document.getElementById("correctedCurrent").textContent = "-";
-    document.getElementById("cableInfo").textContent = "-";
-    document.getElementById("baseResult").textContent = "-";
-    document.getElementById("totalFactor").textContent = "-";
-    document.getElementById("cableLoadResult").textContent = "-";
-    document.getElementById("cableBreakerResult").textContent = "-";
-
-    status.className = "status warning";
-    status.textContent = "필수 입력값을 확인해 주세요.";
-    return;
+// 구리 XLPE, B2, 3가닥, 30℃
+const IZ={'1.5':19.5,'2.5':26,4:35,6:44,10:60,16:80,25:105,35:128,50:154,70:194,95:233,120:268,150:300,185:340,240:398,300:455};
+$('size').innerHTML='<option value="">선택</option>'+Object.keys(IZ).sort((a,b)=>a-b).map(s=>`<option>${s}</option>`).join('');
+function cable(){
+  const z=IZ[$('size').value], b=Number($('ib').value), n=Number($('cb').value), s=$('cs');
+  $('iz').textContent=z?z+' A':'-';
+  let c='warning',t='필수 3개 항목을 입력해 주세요.';
+  if(z&&b>0&&n>0){
+    if(b>n){c='bad';t='부적합: 사용 전류가 차단기 정격을 넘습니다.'}
+    else if(n>z){c='bad';t='부적합: 차단기 정격이 전선 허용전류를 넘습니다. 굵기 또는 차단기를 검토하세요.'}
+    else{c='good';t='1차 비교 적합: 사용 전류 ≤ 차단기 정격 ≤ 허용전류'}
   }
-
-  const base = Number(values.baseCurrent);
-  const temp = Number(values.tempFactor);
-  const group = Number(values.groupFactor);
-  const other = Number(values.otherFactor);
-  const load = Number(values.cableLoad);
-  const breaker = Number(values.cableBreaker);
-
-  const total = temp * group * other;
-  const corrected = base * total;
-
-  const conductor = document.getElementById("conductor").value;
-  const insulation = document.getElementById("insulation").value;
-  const structure = document.getElementById("cableStructure").value;
-  const method = document.getElementById("method").value;
-  const size = document.getElementById("cableSize").value;
-
-  document.getElementById("correctedCurrent").textContent =
-    corrected.toFixed(2) + " A";
-
-  document.getElementById("cableInfo").textContent =
-    (size || "미선택") + "㎟ / " + conductor + " / " +
-    insulation + " / " + structure + " / " + method;
-
-  document.getElementById("baseResult").textContent =
-    base.toFixed(2) + " A";
-
-  document.getElementById("totalFactor").textContent =
-    total.toFixed(4);
-
-  document.getElementById("cableLoadResult").textContent =
-    load.toFixed(2) + " A";
-
-  document.getElementById("cableBreakerResult").textContent =
-    breaker.toFixed(2) + " A";
-
-  if (load <= breaker && breaker <= corrected) {
-    status.className = "status good";
-    status.textContent =
-      "1차 비교 적합: 부하전류 ≤ 차단기 정격전류 ≤ 보정 후 허용전류";
-  } else {
-    status.className = "status bad";
-    status.textContent =
-      "1차 비교 부적합: 부하전류, 차단기 및 전선 허용전류 관계를 확인하세요.";
-  }
+  s.className='status '+c;s.textContent=t;
 }
-
-[
-  "baseCurrent", "tempFactor", "groupFactor",
-  "otherFactor", "cableLoad", "cableBreaker",
-  "conductor", "insulation", "cableStructure",
-  "method", "cableSize"
-].forEach(function(id) {
-  document.getElementById(id).addEventListener("input", calculateCable);
-  document.getElementById(id).addEventListener("change", calculateCable);
-});
-
+['size','ib','cb'].forEach(i=>$(i).addEventListener('input',cable));cable();
 
 // 3. 차단기 용량 및 부하율 계산
 
@@ -608,12 +291,126 @@ breakerPhase.addEventListener("change", function() {
 });
 
 
-$('date').value=ymd(new Date());
-render();
-function show(id){['cableSection','breakerSection','logSection','lifeSection'].forEach(s=>$(s).classList.toggle('hidden',s!==id));document.querySelectorAll('.menu button').forEach(b=>b.classList.toggle('active',b.dataset.s===id))}
-document.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>show(b.dataset.s));
-show('cableSection');calculateCable();calculateBreaker();
+calculateBreaker();
 
+const db=window.supabase&&window.supabase.createClient('https://vbuixtygycomfmvizxof.supabase.co','sb_publishable_IjrpFOEI_RhdUpDvFrJuYg_g3mNw6Hg');
+const SPEC={type:'설비 종류',maker:'제조사',model:'모델·형식',capacity:'용량',v1:'1차(정격)전압',v2:'2차전압',amp:'정격전류',ka:'정격차단전류',serial:'제조번호',made:'제조연월'};
+const P={'월간 순시점검':1,'분기 점검':3,'연차 정전점검':12,'법정 정기검사 (2년 대상)':24,'법정 정기검사 (3년 대상)':36,'법정 정기검사 (4년 대상)':48,'절연저항 측정':12,'접지저항 측정':12,'적외선 열화상 점검':6,'보호계전기 시험':12,'절연유 시험':12,'차단기 정밀점검':36,'부품 교체·수리':0};
+let user=null,records=[];
+$('specs').innerHTML=Object.entries(SPEC).map(([k,v])=>`<div><label for="s_${k}">${v}</label><input id="s_${k}"></div>`).join('');
+$('item').innerHTML=Object.keys(P).map(n=>`<option>${n}</option>`).join('');
+$('item').onchange=()=>$('mm').value=P[$('item').value];$('item').onchange();
+const ymd=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('date').value=ymd(new Date());
+function addMonths(s,n){const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1+n,Math.min(d,new Date(y,m+n,0).getDate())))}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const kind=i=>i.startsWith('법정')?'법정 정기검사':i;
+const specText=r=>Object.entries(SPEC).filter(([k])=>r[k]).map(([k,v])=>v+' '+r[k]).concat(r.spec?[r.spec]:[]).join(', ');
+
+function render(sel){
+  const names=[...new Set(records.map(r=>r.asset))].sort();
+  const cur=names.includes(sel)?sel:names.includes($('pick').value)?$('pick').value:names[0];
+  $('pick').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(cur)$('pick').value=cur;
+  $('assets').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  const last={};records.forEach(r=>last[r.asset+'|'+kind(r.item)]??=r);
+  const today=ymd(new Date()),near=addMonths(today,2);
+  $('due').innerHTML=Object.values(last).filter(r=>r.mm||r.result!=='양호').map(r=>({...r,next:r.mm?addMonths(r.date,r.mm):''})).sort((a,b)=>a.next.localeCompare(b.next)).map(r=>`<div class="item ${r.result==='불량'||(r.next&&r.next<today)?'late':r.result==='요주의'||(r.next&&r.next<=near)?'soon':''}">${esc(r.asset)}: ${esc(kind(r.item))}<br><b>${r.next&&r.next<today?'기한 지남':r.next&&r.next<=near?'2개월 이내':'예정'}</b> ${r.next} ${r.result!=='양호'?esc(r.result)+' 조치 확인':''}</div>`).join('')||'<small>표시할 일정이 없습니다.</small>';
+  $('hist').innerHTML=records.filter(r=>r.asset===cur).map(r=>`<div class="item">${esc(r.date)} ${esc(r.item)} (${esc(r.result)})<br><small>${esc(specText(r))}<br>${esc(r.memo)}</small><button class="del" data-id="${esc(r.rowId)}">삭제</button></div>`).join('')||'<p><small>이력이 없습니다.</small></p>';
+}
+const say=t=>$('auth').textContent=t;
+async function load(){
+  const uid=user.id;
+  const {data,error}=await db.from('calculation_history').select('id,inputs').eq('user_id',uid).eq('inputs->>kind','maint').limit(1000);
+  if(error)return say('불러오기 실패: '+error.message);
+  if(user?.id!==uid)return;
+  records=data.map(d=>({...d.inputs,rowId:d.id})).sort((a,b)=>b.date.localeCompare(a.date));
+  render();say(`저장된 기록 ${records.length}건을 불러왔습니다.`);
+}
+async function insert(list){
+  const rows=type=>list.map(r=>({user_id:user.id,calculation_type:type,title:'[정비] '+r.asset.slice(0,100),inputs:{...r,kind:'maint'},results:{}}));
+  let {error}=await db.from('calculation_history').insert(rows('maint'));
+  // 기존 표가 계산 종류를 제한하는 경우
+  if(error?.code==='23514')({error}=await db.from('calculation_history').insert(rows('breaker')));
+  if(error)alert('저장 실패: '+error.message);
+  return !error;
+}
+let asked=false;
+async function moveLocal(){
+  let old;try{old=JSON.parse(localStorage.getItem('sub'))?.records}catch(e){}
+  if(asked||!old?.length)return;asked=true;
+  if(confirm(`이 기기에만 있던 기록 ${old.length}건을 계정으로 옮길까요?`)&&await insert(old.map(({id,...r})=>r))){localStorage.removeItem('sub');load()}
+}
+function setUser(u){
+  if(u?.id===user?.id)return;
+  user=u;records=[];render();
+  $('out').classList.toggle('hidden',!!u);$('in').classList.toggle('hidden',!u);$('who').textContent=u?.email||'';
+  if(u)load().then(moveLocal);else say('로그인하면 어느 기기에서든 같은 기록이 보입니다.');
+}
+async function auth(method){
+  if(!db)return say('저장소에 연결하지 못했습니다.');
+  const email=$('email').value.trim(),password=$('pw').value;
+  if(!email||password.length<6)return say('이메일과 6자리 이상 비밀번호를 입력해 주세요.');
+  const {data,error}=await db.auth[method]({email,password,...(method==='signUp'?{options:{emailRedirectTo:location.origin+location.pathname}}:{})});
+  if(error)say('실패: '+error.message);else if(!data.session)say('가입 확인 메일을 확인해 주세요.');
+}
+$('login').onclick=()=>auth('signInWithPassword');$('signup').onclick=()=>auth('signUp');
+$('logout').onclick=()=>db.auth.signOut();$('reload').onclick=load;
+if(db)db.auth.onAuthStateChange((e,s)=>setTimeout(()=>setUser(s?.user||null),0));
+say('로그인하면 어느 기기에서든 같은 기록이 보입니다.');render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)load()});
+
+$('asset').onchange=()=>{const r=records.find(r=>r.asset===$('asset').value.trim());Object.keys(SPEC).forEach(k=>$('s_'+k).value=r?.[k]||'')};
+$('pick').onchange=()=>render();
+$('save').onclick=async()=>{
+  if(!user)return alert('먼저 로그인해 주세요.');
+  const asset=$('asset').value.trim(),date=$('date').value;
+  if(!asset||!date)return alert('설비명과 실시일을 입력해 주세요.');
+  const r={asset,date,item:$('item').value,mm:Number($('mm').value)||0,result:$('result').value,memo:$('memo').value.trim()};
+  Object.keys(SPEC).forEach(k=>r[k]=$('s_'+k).value.trim());
+  $('save').disabled=true;
+  if(await insert([r])){$('memo').value='';$('result').value='양호';await load();render(asset);alert('저장했습니다.')}
+  $('save').disabled=false;
+};
+$('hist').onclick=async e=>{const id=e.target.dataset.id;if(!id||!confirm('이 기록을 삭제할까요?'))return;const {error}=await db.from('calculation_history').delete().eq('id',id).eq('user_id',user.id);if(error)alert('삭제 실패: '+error.message);else load()};
+
+$('csv').onclick=()=>{
+  if(!records.length)return alert('내려받을 기록이 없습니다.');
+  const q=(v,text)=>{let s=String(v??'');if(text&&/^[\w.\/-]+$/.test(s))s=`="${s}"`;else if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const head=['설비명',...Object.values(SPEC),'기타 사양','점검 항목','실시일','주기(개월)','다음 점검일','결과','측정값/조치'];
+  const rows=records.map(r=>[q(r.asset),...Object.keys(SPEC).map(k=>q(r[k],k==='serial'||k==='made')),...[r.spec,r.item,r.date,r.mm,r.mm?addMonths(r.date,r.mm):'',r.result,r.memo].map(v=>q(v))].join(','));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[head.map(h=>q(h)).join(','),...rows].join('\r\n')],{type:'text/csv'}));a.download=`정비이력_${ymd(new Date())}.csv`;a.click();
+};
+
+const TYPES=[['변압기',/변\s*압\s*기|TRANSFORMER/i],['진공차단기(VCB)',/VCB|진\s*공\s*차\s*단|VACUUM/i],['기중차단기(ACB)',/\bACB\b|AIR CIRCUIT/i],['부하개폐기(LBS)',/\bLBS\b|부\s*하\s*개\s*폐/i],['계기용변성기(MOF)',/\bMOF\b|변\s*성\s*기/i],['콘덴서',/콘\s*덴\s*서|CAPACITOR/i],['피뢰기(LA)',/피\s*뢰\s*기|ARRESTER/i]];
+function parse(t){
+  const f=re=>((t.match(re)||[])[1]||'').trim();
+  const volts=[...t.matchAll(/(\d[\d,.]*)\s*(kV(?!A)|V(?![A-Z]))/gi)].map(m=>({s:m[1]+' '+m[2],n:parseFloat(m[1].replace(/,/g,''))*(/k/i.test(m[2])?1000:1)})).sort((a,b)=>b.n-a.n);
+  const low=volts[volts.length-1];
+  return {type:(TYPES.find(x=>x[1].test(t))||[''])[0],
+    maker:f(/(LS\s*ELECTRIC|LS\s*산\s*전|LG\s*산\s*전|효\s*성|현\s*대|일\s*진|제\s*룡|비\s*츠\s*로|산\s*일|서\s*일|SCHNEIDER|\bABB\b)/i),
+    model:f(/(?:MODEL|TYPE|형\s*식|모\s*델)[\s.:]*([A-Z0-9][A-Z0-9-]{2,})/i),
+    capacity:f(/([\d,.]+\s*(?:[kM]VA|kvar))/i),
+    v1:volts[0]?.s||'',v2:volts.length>1&&low.n!==volts[0].n?low.s:'',
+    amp:f(/(?:정\s*격\s*전\s*류|RATED\s*(?:NORMAL\s*)?CURRENT)\D{0,8}([\d,.]+\s*A)/i)||f(/\b(\d{2,4}\s*A)\b/),
+    ka:f(/([\d.]+\s*kA)/i),
+    serial:f(/(?:S\/N|SERIAL\s*(?:NO)?|MFG\.?\s*NO|제\s*조\s*번\s*호)[\s.:]*([A-Z0-9-]{4,})/i),
+    made:f(/(?:DATE|YEAR|제\s*조\s*(?:년\s*월|연\s*월|일\s*자))\D{0,8}((?:19|20)\d\d(?:[.\-\/ 년]+\d{1,2})?)/i)};
+}
+$('photo').onchange=async()=>{
+  const file=$('photo').files[0];if(!file)return;
+  const msg=t=>$('msg').textContent=t;let w;
+  try{
+    msg('글자 인식을 준비 중입니다…');
+    const img=await createImageBitmap(file),s=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    w=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(m.status==='recognizing text')msg(`읽는 중 ${Math.round(m.progress*100)}%`)}});
+    const text=(await w.recognize(c)).data.text;$('raw').value=text;
+    const p=parse(text);$('asset').value=p.type;Object.keys(SPEC).forEach(k=>$('s_'+k).value=p[k]);
+    msg('읽었습니다. 명판과 비교해 고치고 설비명을 정한 뒤 저장해 주세요.');
+  }catch(e){msg('읽지 못했습니다: '+(e.message||e))}
+  finally{if(w)await w.terminate();$('photo').value=''}
+};
+show('cableSection');
 </script>
 </body>
 </html>
