@@ -2,10 +2,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{color-scheme:light dark}body{font:15px system-ui;max-width:900px;margin:auto;padding:16px;line-height:1.6}section{border:1px solid #8886;border-radius:12px;padding:16px;margin:12px 0}label{display:block;margin:8px 0}input,select,button{font:inherit;padding:8px;max-width:100%;box-sizing:border-box}button{cursor:pointer;margin:4px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #8886;padding:6px;text-align:left}td input{width:100%;min-width:65px}.scroll{overflow:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.warn{color:#bd7210}.hidden{display:none}h1{font-size:1.5rem}</style></head><body>
 <button onclick="location.href='index.html'">← 메인 메뉴</button><h1>AI 전기공사 산출</h1><p id="auth">로그인 확인 중…</p>
-<main id="app" class="hidden"><section><h2>보안등 신설공사</h2><label>공사명<input id="project" value="보안등 신설공사"></label><div id="inputs" class="grid"></div><h3>시공 조건</h3><div id="conditions" class="grid"></div><button id="calc">물량 산출</button><p id="warning" class="warn"></p></section>
+<main id="app" class="hidden"><section><h2>AI 분석</h2><p>공사 내용을 문장으로 적거나 현장 사진을 올리면 아래 조건을 채웁니다.</p>
+<textarea id="aiText" rows="4" style="width:100%;box-sizing:border-box;font:inherit" placeholder="예: 5미터 보안등 1개 신설, LED 50와트, 전원에서 30미터, 지중 20미터, 기초 신규"></textarea>
+<label>현장 사진(선택)<input id="aiPhoto" type="file" accept="image/*"></label><button id="ai">AI로 분석</button><p id="aiMsg" role="status"></p></section>
+<section><h2>보안등 신설공사</h2><label>공사명<input id="project" value="보안등 신설공사"></label><div id="inputs" class="grid"></div><h3>시공 조건</h3><div id="conditions" class="grid"></div><button id="calc">물량 산출</button><p id="warning" class="warn"></p></section>
 <section><h2>물량 및 단가 입력</h2><p>규격, 단가, 출처를 직접 확인하여 입력합니다. 미입력 단가는 미확정으로 표시됩니다.</p><div class="scroll"><table><thead><tr><th>품명</th><th>규격</th><th>단위</th><th>수량</th><th>단가(원)</th><th>출처</th><th>금액</th></tr></thead><tbody id="items"></tbody></table></div></section>
+<section><h2>조달청 가격 조회</h2><p>적용할 품목을 고르고 검색하세요. 규격, 단위, 부가세 포함 여부를 확인한 뒤 적용해야 합니다.</p>
+<div class="grid"><label>적용할 품목<select id="target"></select></label><label>품명<input id="qName" placeholder="예: 전력케이블"></label><label>규격 검색(선택)<input id="qSpec"></label></div><button id="search">가격 조회</button><p id="priceMsg" role="status"></p><div class="scroll" id="found"></div></section>
 <section><h2>노무비·경비</h2><div id="costs" class="grid"></div><p>간접노무비는 직접노무비 기준, 일반관리비와 이윤은 아래 지정 기준으로 계산하는 시험용 구조입니다. 실제 적용 기준에 맞게 검토하십시오.</p><div class="grid"><label>일반관리비 기준<select id="adminBase"><option value="direct">직접비+간접노무비</option><option value="directOnly">직접비</option></select></label><label>이윤 기준<select id="profitBase"><option value="labor">직접+간접노무비</option><option value="direct">직접비+간접노무비</option></select></label><label>부가세<select id="vat"><option value="10">10%</option><option value="0">미적용</option></select></label></div><p>자재 단가는 공급가액(부가세 제외)으로 입력합니다. 부가세 포함 단가는 제외 금액으로 환산하여 입력하세요.</p><button id="total">공사비 계산</button><div id="result" role="status"></div></section>
-<section><button id="save">기기 내 임시 저장</button><button id="download">CSV 다운로드</button><p id="status" role="status"></p><p>조달청 자동 조회: 미연결. API 인증 및 규격 검증 후 적용 예정. AI 사진·문장 분석: 미연결.</p></section></main>
+<section><button id="save">기기 내 임시 저장</button><button id="download">CSV 다운로드</button><p id="status" role="status"></p><p>AI 결과와 조회 단가는 담당자가 검토해야 합니다.</p></section></main>
 <script>
 const $=x=>document.getElementById(x);
 const db=window.supabase?.createClient('https://vbuixtygycomfmvizxof.supabase.co','sb_publishable_IjrpFOEI_RhdUpDvFrJuYg_g3mNw6Hg');
@@ -29,7 +34,7 @@ function makeRows(){
  [['fill','되메우기'],['pave','포장 복구'],['ground','접지공사'],['lift','고소작업차'],['waste','폐기물 처리']].forEach(([id,n])=>{if($(id).value!=='no')items.push([n,'','식',1,$(id).value==='unknown'])});
  return items.map(a=>({name:a[0],spec:a[1],unit:a[2],qty:a[3],pending:!!a[4],price:null,source:'직접 입력'}));
 }
-function render(){ $('items').innerHTML=rows.map((r,i)=>`<tr><td>${esc(r.name)}${r.pending?' (미확인)':''}</td><td><input data-i="${i}" data-k="spec" value="${esc(r.spec)}"></td><td>${esc(r.unit)}</td><td>${r.qty}</td><td><input type="number" min="0" step="any" data-i="${i}" data-k="price" value="${r.price??''}"></td><td><input data-i="${i}" data-k="source" value="${esc(r.source)}"></td><td id="amount${i}">${r.price===null?'미입력':money(r.qty*r.price)}</td></tr>`).join('')}
+function render(){ $('target').innerHTML=rows.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join('');$('found').innerHTML=''; $('items').innerHTML=rows.map((r,i)=>`<tr><td>${esc(r.name)}${r.pending?' (미확인)':''}</td><td><input data-i="${i}" data-k="spec" value="${esc(r.spec)}"></td><td>${esc(r.unit)}</td><td>${r.qty}</td><td><input type="number" min="0" step="any" data-i="${i}" data-k="price" value="${r.price??''}"></td><td><input data-i="${i}" data-k="source" value="${esc(r.source)}"></td><td id="amount${i}">${r.price===null?'미입력':money(r.qty*r.price)}</td></tr>`).join('')}
 $('items').addEventListener('input',e=>{let {i,k}=e.target.dataset;if(i===undefined)return;rows[i][k]=k==='price'?(e.target.value===''?null:Number(e.target.value)):e.target.value;$('amount'+i).textContent=rows[i].price===null?'미입력':money(rows[i].qty*rows[i].price);last=null});
 function calculate(){rows=makeRows();render();last=null;$('result').textContent='';$('warning').textContent=conditions.filter(([id])=>$(id).value==='unknown').map(a=>a[1]).join(', ')+' — 미확인 항목은 확정 공사비에 포함하지 않습니다.'}
 $('calc').onclick=()=>{try{if(rows.some(r=>r.price!==null)&&!confirm('물량을 다시 산출하면 현재 단가 입력이 초기화됩니다. 계속할까요?'))return;calculate()}catch(e){alert(e.message)}};
@@ -37,6 +42,50 @@ $('total').onclick=()=>{try{let material=rows.filter(r=>!r.pending).reduce((a,r)
 const key=()=>`estimate-v1-${uid}`;
 $('save').onclick=()=>{try{const values=Object.fromEntries([...fields,...conditions,...costs].map(([id])=>[id,$(id).value]));values.project=$('project').value;values.adminBase=$('adminBase').value;values.profitBase=$('profitBase').value;values.vat=$('vat').value;localStorage.setItem(key(),JSON.stringify({values,rows}));$('status').textContent='이 기기에 저장했습니다.'}catch(e){$('status').textContent='저장 실패: '+e.message}};
 $('download').onclick=()=>{const csv=[['품명','규격','단위','수량','단가(부가세 제외)','금액','출처','확인 상태'],...rows.map(r=>[r.name,r.spec,r.unit,r.qty,r.price??'',r.price===null?'':r.qty*r.price,r.source,r.pending?'미확인':'적용']),[],['합계 항목','금액'],...Object.entries(last||{})];const quote=v=>'"'+String(v??'').replace(/^[=+@\t\r]/,"'$&").replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='보안등_공사비.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+async function call(body){
+ const {data,error}=await db.functions.invoke('estimate-api',{body});
+ if(!error)return data;
+ let msg=error.message;try{msg=(await error.context.json()).error||msg}catch(e){}
+ throw Error(msg);
+}
+async function photo(file){const img=await createImageBitmap(file),k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8).split(',')[1]}
+$('ai').onclick=async()=>{
+ const text=$('aiText').value.trim(),file=$('aiPhoto').files[0];
+ if(!text&&!file)return alert('공사 내용을 적거나 사진을 선택해 주세요.');
+ $('ai').disabled=true;$('aiMsg').textContent='분석 중입니다…';
+ try{
+  const r=await call({action:'analyze',text,image:file?await photo(file):undefined});
+  const filled=[],kept=[];
+  fields.forEach(([id,label])=>{const v=r.values?.[id];if(typeof v==='number'&&v>=0){$(id).value=v;filled.push(label)}else kept.push(label)});
+  conditions.forEach(([id])=>{const v=r.conditions?.[id];$(id).value=['yes','no'].includes(v)?v:'unknown'});
+  const redo=!rows.some(x=>x.price!==null)||confirm('새 조건으로 물량을 다시 산출할까요? 입력한 단가는 지워집니다.');
+  if(redo)calculate();
+  $('aiMsg').textContent=`채운 항목: ${filled.join(', ')||'없음'} / 확인 필요(기존 값 유지): ${kept.join(', ')||'없음'} ${r.notes?' / 참고: '+r.notes:''}`;
+ }catch(e){$('aiMsg').textContent='분석 실패: '+e.message}
+ $('ai').disabled=false;
+};
+$('target').onchange=()=>{$('qName').value=rows[$('target').value]?.name||''};
+let found=[];
+$('search').onclick=async()=>{
+ const name=$('qName').value.trim(),spec=$('qSpec').value.trim();
+ if(!name&&!spec)return alert('품명이나 규격을 입력해 주세요.');
+ $('search').disabled=true;$('priceMsg').textContent='조회 중입니다…';$('found').innerHTML='';
+ try{
+  const r=await call({action:'price',name,spec});found=r.items;
+  $('priceMsg').textContent=found.length?`전체 ${r.total??found.length}건 중 ${found.length}건`:'결과가 없습니다. 품명을 바꿔 검색해 보세요.';
+  $('found').innerHTML=found.map((it,i)=>{const list=Object.entries(it).filter(([k,v])=>v!==''&&v!==null);
+   const prices=list.filter(([k,v])=>/prce|prc|price|amt|cost/i.test(k)&&Number(String(v).replace(/,/g,''))>0);
+   return `<section><div>${list.map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(' · ')}</div>${prices.map(([k,v])=>`<button data-n="${i}" data-f="${esc(k)}">${esc(k)} ${money(Number(String(v).replace(/,/g,'')))}원 적용</button>`).join('')}</section>`}).join('');
+ }catch(e){$('priceMsg').textContent='조회 실패: '+e.message}
+ $('search').disabled=false;
+};
+$('found').onclick=e=>{
+ const {n,f}=e.target.dataset,i=$('target').value;if(n===undefined||!rows[i])return;
+ const it=found[n],v=Number(String(it[f]).replace(/,/g,''));
+ if(!confirm(`'${rows[i].name}'(단위 ${rows[i].unit})에 ${money(v)}원을 적용할까요? 단위와 부가세 제외 금액이 맞는지 확인해 주세요.`))return;
+ rows[i].price=v;rows[i].spec=it.krnPrdctNm||rows[i].spec;rows[i].source=`조달청 가격정보 ${it.prdctIdntNo||''} (${new Date().toLocaleDateString('ko-KR')} 조회)`;
+ last=null;$('result').textContent='';render();$('priceMsg').textContent='적용했습니다.';
+};
 function start(id){if(uid===id){$('app').classList.remove('hidden');return}uid=id;rows=[];try{let saved=JSON.parse(localStorage.getItem(key())||'null');if(saved){Object.entries(saved.values).forEach(([k,v])=>{if($(k))$(k).value=v});rows=saved.rows;render()}else calculate()}catch(e){calculate()}$('app').classList.remove('hidden')}
 if(db)db.auth.onAuthStateChange((e,session)=>{if(session){$('auth').textContent=session.user.email;start(session.user.id)}else{$('auth').textContent='로그인이 필요합니다.';$('app').classList.add('hidden');$('auth').insertAdjacentHTML('beforeend',' <a href="index.html">로그인 화면</a>')}});
 else $('auth').textContent='로그인 서버 연결 실패. index.html에서 확인하세요.';
