@@ -25,6 +25,9 @@ small{color:var(--mut)}
 .status{padding:10px;border-radius:5px;margin-top:10px}.good{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}.warning{background:#fef3c7;color:#92400e}.notice{font-size:.8rem;color:var(--mut);margin-top:10px}
 .req{color:var(--late);border:1px solid var(--late);border-radius:4px;padding:0 5px;font-size:.75rem}a{color:var(--main)}
 .home button{padding:26px;font-size:1.15rem;margin:0 0 12px}#back{margin:0 0 12px;width:auto}#back.hidden{display:none}
+#kinds{display:flex;flex-wrap:wrap;gap:6px}#kinds button{width:auto;margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line)}#kinds button.active{background:var(--main);color:var(--card)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}.scroll th,.scroll td{white-space:nowrap}.narrow{display:none}.narrow summary{padding:10px 0;font-weight:700}
+@media(max-width:600px){.scroll{display:none}.narrow{display:block}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -34,7 +37,7 @@ small{color:var(--mut)}
 <div id="out"><label for="email">이메일</label><input id="email" type="email" autocomplete="email"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
 <button id="login">로그인</button><button id="signup">회원가입</button></div></section>
 <div id="homeSection" class="hidden">
-<nav class="home"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button></nav>
+<nav class="home"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button><button data-s="equipSection">설비정보 확인</button></nav>
 <section id="in"><span id="who"></span><div class="row"><button id="reload">새로고침</button><button id="logout">로그아웃</button></div></section>
 </div>
 <button id="back" class="hidden">← 메뉴로</button>
@@ -87,7 +90,7 @@ small{color:var(--mut)}
   <option value="600">600 A</option>
 </select>
 
-<label>설계 부하전류 (A)</label>
+<label>실제 사용 전류 (각 선에 흐르는 전류, A)</label><div class="notice">3상은 R·S·T 중 가장 큰 전류를 넣으세요. 세 값을 더하지 않습니다.</div>
 <input id="breakerLoad" type="number" placeholder="예: 15" min="0" step="any">
 
 <label>부하 역률 (0~1)</label>
@@ -104,7 +107,7 @@ small{color:var(--mut)}
   </div>
 
   <div class="detail">
-    <span>설계 부하전류</span>
+    <span>실제 사용 전류</span>
     <strong id="breakerLoadResult">-</strong>
   </div>
 
@@ -130,8 +133,8 @@ small{color:var(--mut)}
 </div>
 
 <div class="notice">
-  ※ 부하율 = 설계 부하전류 ÷ 차단기 정격전류 × 100<br>
-  ※ 여유전류 = 차단기 정격전류 - 설계 부하전류<br>
+  ※ 부하율 = 실제 사용 전류 ÷ 차단기 정격전류 × 100<br>
+  ※ 여유전류 = 차단기 정격전류 - 실제 사용 전류<br>
   ※ 피상용량은 정격전류가 해당 전압에서 흐를 때의
   이론적인 용량입니다.<br>
   ※ 이 계산만으로 차단기 선정의 적합성을 확정할 수 없습니다.
@@ -144,17 +147,8 @@ small{color:var(--mut)}
 <div id="logSection" class="hidden">
 <section><h2>점검 예정</h2><div id="due"></div></section>
 <section>
-<h2>설비 선택과 명판 읽기</h2>
-<label for="type">① 설비 종류를 먼저 선택 <b class="req">필수</b></label><select id="type"></select>
-<p>② 명판 촬영</p>
-<input class="file" id="photo" type="file" accept="image/*"><label for="photo" class="btn">사진 찍기 / 고르기</label>
-<p id="msg" role="status"><small>사진을 읽으면 아래 사양 칸이 채워집니다.</small></p>
-<details><summary>읽은 원문 보기</summary><textarea id="raw" rows="5" aria-label="읽은 원문"></textarea></details>
-<p>③ 사양 확인 (틀린 값은 고쳐 주세요)</p><div class="row" id="specs"></div>
-</section>
-<section>
 <h2>점검 기록 저장</h2>
-<label for="asset">설비명 <b class="req">필수</b></label><input id="asset" list="assets"><datalist id="assets"></datalist>
+<label for="asset">설비명 <b class="req">필수</b></label><select id="asset"></select><div class="notice">설비는 설비정보 확인 메뉴에서 먼저 등록합니다.</div>
 <label for="item">점검 항목</label><select id="item"></select>
 <div class="row"><div><label for="date">실시일 <b class="req">필수</b></label><input id="date" type="date"></div><div><label for="mm">다음까지 주기(개월)</label><input id="mm" type="number" min="0"></div></div>
 <label for="result">결과</label><select id="result"><option>양호</option><option>요주의</option><option>불량</option></select>
@@ -165,10 +159,23 @@ small{color:var(--mut)}
 <button id="csv">CSV 내려받기</button></section>
 </div>
 
+<div id="equipSection" class="hidden">
+<section>
+<h2>설비 등록</h2>
+<label for="type">① 설비 종류를 먼저 선택 <b class="req">필수</b></label><select id="type"></select>
+<p>② 명판 촬영</p>
+<input class="file" id="photo" type="file" accept="image/*"><label for="photo" class="btn">사진 찍기 / 고르기</label>
+<p id="msg" role="status"><small>사진을 읽으면 아래 사양 칸이 채워집니다.</small></p>
+<details><summary>읽은 원문 보기</summary><textarea id="raw" rows="5" aria-label="읽은 원문"></textarea></details>
+<p>③ 사양 확인 (틀린 값은 고쳐 주세요)</p><div class="row" id="specs"></div>
+<label for="ename">④ 설비명 <b class="req">필수</b></label><input id="ename" placeholder="예: 1번 변압기"><button id="esave">설비 저장</button></section>
+<section><h2>설비정보</h2><div id="kinds"></div><div id="info"></div></section>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const PAGES=['cableSection','breakerSection','logSection'];
+const PAGES=['cableSection','breakerSection','logSection','equipSection'];
 document.querySelectorAll('.home button').forEach(b=>b.onclick=()=>location.hash=b.dataset.s);
 $('back').onclick=()=>location.hash='';
 window.addEventListener('hashchange',()=>route());
@@ -233,7 +240,7 @@ function calculateBreaker() {
     document.getElementById("breakerKw").textContent = "-";
 
     status.className = "status warning";
-    status.textContent = "전압, 부하전류, 역률을 입력해 주세요.";
+    status.textContent = "전압, 사용 전류, 역률을 입력해 주세요.";
     return;
   }
 
@@ -280,7 +287,7 @@ function calculateBreaker() {
   if (rate > 100) {
     status.className = "status bad";
     status.textContent =
-      "부하전류가 차단기 정격전류를 초과합니다. 과부하 여부를 확인하세요.";
+      "사용 전류가 차단기 정격전류를 초과합니다. 과부하 여부를 확인하세요.";
   } else if (rate >= 80) {
     status.className = "status warning";
     status.textContent =
@@ -367,7 +374,7 @@ function build(values={}){
 }
 const read=()=>Object.fromEntries(keys($('type').value).map(k=>[F[k][0],$('s_'+k).value.trim()]).filter(x=>x[1]));
 const P={'월간 순시점검':1,'분기 점검':3,'연차 정전점검':12,'법정 정기검사 (2년 대상)':24,'법정 정기검사 (3년 대상)':36,'법정 정기검사 (4년 대상)':48,'절연저항 측정':12,'접지저항 측정':12,'적외선 열화상 점검':6,'보호계전기 시험':12,'절연유 시험':12,'차단기 정밀점검':36,'부품 교체·수리':0};
-let user=null,records=[],ready=false;
+let user=null,records=[],equipRows=[],equips={},kindSel='',ready=false;
 function route(){
   const h=location.hash.slice(1);
   const cur=!ready?'':!user?'loginSection':PAGES.includes(h)?h:'homeSection';
@@ -389,7 +396,13 @@ function render(sel){
   const names=[...new Set(records.map(r=>r.asset))].sort();
   const cur=names.includes(sel)?sel:names.includes($('pick').value)?$('pick').value:names[0];
   $('pick').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(cur)$('pick').value=cur;
-  $('assets').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  equips={};
+  equipRows.forEach(e=>equips[e.asset]??=e);
+  records.forEach(r=>equips[r.asset]??={asset:r.asset,type:r.type,fields:fields(r)});
+  const chosen=$('asset').value;
+  $('asset').innerHTML='<option value="">설비 선택</option>'+Object.keys(equips).sort().map(n=>`<option>${esc(n)}</option>`).join('');
+  if(equips[chosen])$('asset').value=chosen;
+  showInfo();
   const last={};records.forEach(r=>last[r.asset+'|'+kind(r.item)]??=r);
   const today=ymd(new Date()),near=addMonths(today,2);
   $('due').innerHTML=Object.values(last).filter(r=>r.mm||r.result!=='양호').map(r=>({...r,next:r.mm?addMonths(r.date,r.mm):''})).sort((a,b)=>a.next.localeCompare(b.next)).map(r=>`<div class="item ${r.result==='불량'||(r.next&&r.next<today)?'late':r.result==='요주의'||(r.next&&r.next<=near)?'soon':''}">${esc(r.asset)}: ${esc(kind(r.item))}<br><b>${r.next&&r.next<today?'기한 지남':r.next&&r.next<=near?'2개월 이내':'예정'}</b> ${r.next} ${r.result!=='양호'?esc(r.result)+' 조치 확인':''}</div>`).join('')||'<small>표시할 일정이 없습니다.</small>';
@@ -398,14 +411,16 @@ function render(sel){
 const say=t=>$('auth').textContent=t;
 async function load(){
   const uid=user.id;
-  const {data,error}=await db.from('calculation_history').select('id,inputs').eq('user_id',uid).eq('inputs->>kind','maint').limit(1000);
+  const {data,error}=await db.from('calculation_history').select('id,inputs').eq('user_id',uid).in('inputs->>kind',['maint','equip']).limit(1000);
   if(error)return say('불러오기 실패: '+error.message);
   if(user?.id!==uid)return;
-  records=data.map(d=>({...d.inputs,rowId:d.id})).sort((a,b)=>b.date.localeCompare(a.date));
+  const all=data.map(d=>({...d.inputs,rowId:d.id}));
+  records=all.filter(r=>r.kind==='maint').sort((a,b)=>b.date.localeCompare(a.date));
+  equipRows=all.filter(r=>r.kind==='equip').sort((a,b)=>b.ts-a.ts);
   render();say(`저장된 기록 ${records.length}건을 불러왔습니다.`);
 }
 async function insert(list){
-  const rows=type=>list.map(r=>({user_id:user.id,calculation_type:type,title:'[정비] '+r.asset.slice(0,100),inputs:{...r,kind:'maint'},results:{}}));
+  const rows=type=>list.map(r=>({user_id:user.id,calculation_type:type,title:(r.kind==='equip'?'[설비] ':'[정비] ')+r.asset.slice(0,100),inputs:{...r,kind:r.kind||'maint'},results:{}}));
   let {error}=await db.from('calculation_history').insert(rows('maint'));
   // 기존 표가 계산 종류를 제한하는 경우
   if(error?.code==='23514')({error}=await db.from('calculation_history').insert(rows('breaker')));
@@ -420,7 +435,7 @@ async function moveLocal(){
 }
 function setUser(u){
   if(u?.id===user?.id)return;
-  user=u;records=[];render();
+  user=u;records=[];equipRows=[];render();
   $('pw').value='';if(!u)history.replaceState(null,'',location.pathname+location.search);$('who').textContent=u?.email||'';
   if(u)load().then(moveLocal);else say('로그인하면 어느 기기에서든 같은 기록이 보입니다.');
 }
@@ -439,15 +454,48 @@ say('로그인하면 어느 기기에서든 같은 기록이 보입니다.');ren
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)load()});
 
 $('type').onchange=()=>{build();$('raw').value='';$('msg').textContent=$('type').value?$('type').value+' 명판을 찍거나 직접 입력해 주세요.':'설비 종류를 먼저 선택해 주세요.'};
-$('asset').onchange=()=>{const r=records.find(r=>r.asset===$('asset').value.trim());if(!r)return;$('type').value=TYPE[r.type]?r.type:'';build(fields(r))};
+function showInfo(){
+  const list=Object.values(equips).sort((a,b)=>a.asset.localeCompare(b.asset)), kinds=[...new Set(list.map(e=>e.type||'기타'))].sort();
+  if(!kinds.includes(kindSel))kindSel=kinds[0];
+  $('kinds').innerHTML=kinds.map(k=>`<button data-k="${esc(k)}" class="${k===kindSel?'active':''}">${esc(k)} ${list.filter(e=>(e.type||'기타')===k).length}</button>`).join('');
+  if(!list.length){$('info').innerHTML='<small>등록한 설비가 없습니다.</small>';return}
+  const sel=list.filter(e=>(e.type||'기타')===kindSel), cols=[...new Set(sel.flatMap(e=>Object.keys(fields(e))))];
+  const btns=e=>`<button class="del" data-edit="${esc(e.asset)}">수정</button><button class="del" data-remove="${esc(e.asset)}">삭제</button>`;
+  $('info').innerHTML=`<div class="scroll"><table><tr><th>설비명</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th>관리</th></tr>${sel.map(e=>`<tr><th>${esc(e.asset)}</th>${cols.map(c=>`<td>${esc(fields(e)[c]||'-')}</td>`).join('')}<td>${btns(e)}</td></tr>`).join('')}</table></div>
+  <div class="narrow">${sel.map(e=>`<details><summary>${esc(e.asset)}</summary><table>${Object.entries(fields(e)).map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>${btns(e)}</details>`).join('')}</div>`;
+}
+$('kinds').onclick=e=>{const k=e.target.dataset.k;if(k){kindSel=k;showInfo()}};
+$('info').onclick=async ev=>{
+  const {edit,remove}=ev.target.dataset;
+  if(edit){const e=equips[edit];$('type').value=TYPE[e.type]?e.type:'기타';build(fields(e));$('ename').value=edit;$('type').scrollIntoView()}
+  if(remove){
+    if(records.some(r=>r.asset===remove))return alert('점검 이력이 있는 설비는 정비이력에서 이력을 먼저 삭제해 주세요.');
+    if(!confirm(remove+' 설비를 삭제할까요?'))return;
+    const {error}=await db.from('calculation_history').delete().in('id',equipRows.filter(e=>e.asset===remove).map(e=>e.rowId)).eq('user_id',user.id);
+    if(error)alert('삭제 실패: '+error.message);else load();
+  }
+};
+$('esave').onclick=async()=>{
+  if(!user)return alert('먼저 로그인해 주세요.');
+  const asset=$('ename').value.trim(), type=$('type').value;
+  if(!asset||!type)return alert('설비 종류와 설비명을 입력해 주세요.');
+  if(equips[asset]&&!confirm('같은 이름의 설비가 있습니다. 새 사양으로 바꿀까요?'))return;
+  const old=equipRows.filter(e=>e.asset===asset).map(e=>e.rowId);
+  $('esave').disabled=true;
+  if(await insert([{kind:'equip',asset,type,fields:read(),ts:Date.now()}])){
+    if(old.length)await db.from('calculation_history').delete().in('id',old).eq('user_id',user.id);
+    kindSel=type;$('ename').value=$('type').value='';$('type').onchange();await load();alert('설비를 저장했습니다.');
+  }
+  $('esave').disabled=false;
+};
 $('photo').onclick=e=>{if(!$('type').value){e.preventDefault();alert('설비 종류를 먼저 선택해 주세요.')}};
 build();
 $('pick').onchange=()=>render();
 $('save').onclick=async()=>{
   if(!user)return alert('먼저 로그인해 주세요.');
   const asset=$('asset').value.trim(),date=$('date').value;
-  if(!asset||!date||!$('type').value)return alert('설비 종류, 설비명, 실시일을 입력해 주세요.');
-  const r={asset,date,item:$('item').value,mm:Number($('mm').value)||0,result:$('result').value,memo:$('memo').value.trim(),type:$('type').value,fields:read()};
+  if(!asset||!date)return alert('설비와 실시일을 선택해 주세요.');
+  const r={asset,date,item:$('item').value,mm:Number($('mm').value)||0,result:$('result').value,memo:$('memo').value.trim(),type:equips[asset].type,fields:fields(equips[asset])};
   $('save').disabled=true;
   if(await insert([r])){$('memo').value='';$('result').value='양호';await load();render(asset);alert('저장했습니다.')}
   $('save').disabled=false;
@@ -457,9 +505,9 @@ $('hist').onclick=async e=>{const id=e.target.dataset.id;if(!id||!confirm('이 �
 $('csv').onclick=()=>{
   if(!records.length)return alert('내려받을 기록이 없습니다.');
   const q=(v,text)=>{let s=String(v??'');if(text&&/^[\w.\/-]+$/.test(s))s=`="${s}"`;else if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const cols=[...new Set(records.flatMap(r=>Object.keys(fields(r))))];
+  const spec=r=>equips[r.asset]||r, cols=[...new Set(records.flatMap(r=>Object.keys(fields(spec(r)))))];
   const head=['설비명','설비 종류',...cols,'기타 사양','점검 항목','실시일','주기(개월)','다음 점검일','결과','측정값/조치'];
-  const rows=records.map(r=>[q(r.asset),q(r.type),...cols.map(c=>q(fields(r)[c],c==='제조번호'||c==='제조연월')),...[r.spec,r.item,r.date,r.mm,r.mm?addMonths(r.date,r.mm):'',r.result,r.memo].map(v=>q(v))].join(','));
+  const rows=records.map(r=>[q(r.asset),q(spec(r).type),...cols.map(c=>q(fields(spec(r))[c],c==='제조번호'||c==='제조연월')),...[r.spec,r.item,r.date,r.mm,r.mm?addMonths(r.date,r.mm):'',r.result,r.memo].map(v=>q(v))].join(','));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[head.map(h=>q(h)).join(','),...rows].join('\r\n')],{type:'text/csv'}));a.download=`정비이력_${ymd(new Date())}.csv`;a.click();
 };
 
