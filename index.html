@@ -37,7 +37,7 @@ small{color:var(--mut)}
 <div id="out"><label for="email">이메일</label><input id="email" type="email" autocomplete="email"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
 <button id="login">로그인</button><button id="signup">회원가입</button></div></section>
 <div id="homeSection" class="hidden">
-<nav class="home"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button><button data-s="equipSection">설비정보 확인</button></nav>
+<nav class="home"><button data-s="cableSection">전선 허용전류</button><button data-s="breakerSection">차단기·부하율</button><button data-s="logSection">정비이력</button><button data-s="equipSection">설비정보 확인</button><button id="estimateLink">AI 전기공사 산출</button></nav>
 <section id="in"><span id="who"></span><div class="row"><button id="reload">새로고침</button><button id="logout">로그아웃</button></div></section>
 </div>
 <button id="back" class="hidden">← 메뉴로</button>
@@ -144,8 +144,8 @@ small{color:var(--mut)}
 
 
 
-<div id="logSection" class="hidden">
-<section><h2>점검 예정</h2><div id="due"></div></section>
+<div id="logSection" class="hidden"><section><h2>정비이력</h2><button data-s="logSave">점검 기록 저장</button><button data-s="logDue">점검 예정</button><button data-s="logHist">설비별 이력</button></section></div><div id="logPages" class="hidden"><div id="logDue">
+<section><h2>점검 예정</h2><div id="due"></div></section></div><div id="logSave">
 <section>
 <h2>점검 기록 저장</h2>
 <label for="asset">설비명 <b class="req">필수</b></label><select id="asset"></select><div class="notice">설비는 설비정보 확인 메뉴에서 먼저 등록합니다.</div>
@@ -155,11 +155,10 @@ small{color:var(--mut)}
 <label for="memo">측정값 / 조치 내용</label><textarea id="memo" rows="2"></textarea>
 <button id="save">기록 저장</button>
 </section>
-<section><h2>설비별 이력</h2><select id="pick" aria-label="설비 선택"></select><div id="hist"></div>
-<button id="csv">CSV 내려받기</button></section>
-</div>
+</div><div id="logHist"><section><h2>설비별 이력</h2><select id="pick" aria-label="설비 선택"></select><div id="hist"></div>
+<button id="csv">CSV 내려받기</button></section></div></div>
 
-<div id="equipSection" class="hidden">
+<div id="equipSection" class="hidden"><section><h2>설비정보 확인</h2><button data-s="equipAdd">설비 등록</button><button data-s="equipView">설비정보 조회</button></section></div><div id="equipPages" class="hidden"><div id="equipAdd">
 <section>
 <h2>설비 등록</h2>
 <label for="type">① 설비 종류를 먼저 선택 <b class="req">필수</b></label><select id="type"></select>
@@ -169,15 +168,16 @@ small{color:var(--mut)}
 <details><summary>읽은 원문 보기</summary><textarea id="raw" rows="5" aria-label="읽은 원문"></textarea></details>
 <p>③ 사양 확인 (틀린 값은 고쳐 주세요)</p><div class="row" id="specs"></div>
 <label for="ename">④ 설비명 <b class="req">필수</b></label><input id="ename" placeholder="예: 1번 변압기"><button id="esave">설비 저장</button></section>
-<section><h2>설비정보</h2><div id="kinds"></div><div id="info"></div></section>
-</div>
+</div><div id="equipView"><section><h2>설비정보</h2><div id="kinds"></div><div id="info"></div></section></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const PAGES=['cableSection','breakerSection','logSection','equipSection'];
+const SUB={logSave:'logSection',logDue:'logSection',logHist:'logSection',equipAdd:'equipSection',equipView:'equipSection'};
+const PAGES=['cableSection','breakerSection','logSection','equipSection',...Object.keys(SUB)];
+$('estimateLink').onclick=()=>location.href='estimate.html';
 document.querySelectorAll('.home button').forEach(b=>b.onclick=()=>location.hash=b.dataset.s);
-$('back').onclick=()=>location.hash='';
+$('back').onclick=()=>location.hash=SUB[location.hash.slice(1)]||'';
 window.addEventListener('hashchange',()=>route());
 
 // 구리 XLPE, B2, 3가닥, 30℃
@@ -378,7 +378,9 @@ let user=null,records=[],equipRows=[],equips={},kindSel='',ready=false;
 function route(){
   const h=location.hash.slice(1);
   const cur=!ready?'':!user?'loginSection':PAGES.includes(h)?h:'homeSection';
-  ['loginSection','homeSection',...PAGES].forEach(id=>$(id).classList.toggle('hidden',id!==cur));
+  ['loginSection','homeSection','cableSection','breakerSection','logSection','equipSection'].forEach(id=>$(id).classList.toggle('hidden',id!==cur));
+ ['logPages','equipPages'].forEach(id=>$(id).classList.toggle('hidden',!SUB[cur]||!id.startsWith(cur==='equipAdd'||cur==='equipView'?'equip':'log')));
+ Object.keys(SUB).forEach(id=>$(id).classList.toggle('hidden',id!==cur));
   $('back').classList.toggle('hidden',!PAGES.includes(cur));
   window.scrollTo(0,0);
 }
